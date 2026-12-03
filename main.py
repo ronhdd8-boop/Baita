@@ -8,6 +8,7 @@ from pydantic import BaseModel
 import hashlib
 import time
 import secrets
+import hmac
 
 app = FastAPI()
 
@@ -19,7 +20,12 @@ app.add_middleware(
 )
 
 DATABASE_URL = os.environ.get("DATABASE_URL")
-ADMIN_SECRET = os.environ.get("ADMIN_SECRET", "baita-admin-2026")
+# No default: if ADMIN_SECRET is not set on the server, the admin API stays locked.
+ADMIN_SECRET = os.environ.get("ADMIN_SECRET", "")
+
+def check_admin(secret: Optional[str]):
+    if not ADMIN_SECRET or not secret or not hmac.compare_digest(secret, ADMIN_SECRET):
+        raise HTTPException(status_code=403, detail="Forbidden")
 
 def get_db():
     return psycopg2.connect(DATABASE_URL)
@@ -71,8 +77,26 @@ async def startup():
     except Exception as e:
         print(f"DB error: {e}")
 
+PBKDF2_ITERATIONS = 310000
+
 def hash_pwd(pwd):
-    return hashlib.sha256(pwd.encode()).hexdigest()
+    """Salted PBKDF2-SHA256, stored as pbkdf2$iterations$salt$hash."""
+    salt = secrets.token_hex(16)
+    digest = hashlib.pbkdf2_hmac("sha256", pwd.encode(), salt.encode(), PBKDF2_ITERATIONS).hex()
+    return f"pbkdf2${PBKDF2_ITERATIONS}${salt}${digest}"
+
+def verify_pwd(pwd, stored):
+    """Checks a password; also accepts old unsalted sha256 hashes (upgraded at login)."""
+    if not stored:
+        return False
+    if stored.startswith("pbkdf2$"):
+        try:
+            _, iters, salt, digest = stored.split("$")
+            calc = hashlib.pbkdf2_hmac("sha256", pwd.encode(), salt.encode(), int(iters)).hex()
+            return hmac.compare_digest(calc, digest)
+        except ValueError:
+            return False
+    return hmac.compare_digest(hashlib.sha256(pwd.encode()).hexdigest(), stored)
 
 def get_user_by_token(token):
     if not token:
@@ -191,6 +215,8 @@ class NewUser(BaseModel):
 
 @app.post("/users/register")
 def register(user: NewUser):
+    if len(user.password) < 8:
+        return {"success": False, "error": "Password must be at least 8 characters"}
     try:
         uid = hashlib.md5(f"{user.email}-{time.time()}".encode()).hexdigest()
         pwd_hash = hash_pwd(user.password)
@@ -198,27 +224,22 @@ def register(user: NewUser):
         nbhd = ",".join(user.neighborhoods)
         conn = get_db()
         cur = conn.cursor()
+        # An existing account is never overwritten: that would let anyone take it over.
         cur.execute("""
             INSERT INTO users (id, full_name, email, whatsapp, age, role, neighborhoods, password_hash, avatar_url, session_token)
             VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-            ON CONFLICT (email) DO UPDATE SET
-                full_name = EXCLUDED.full_name,
-                whatsapp = EXCLUDED.whatsapp,
-                age = EXCLUDED.age,
-                role = EXCLUDED.role,
-                neighborhoods = EXCLUDED.neighborhoods,
-                password_hash = EXCLUDED.password_hash,
-                avatar_url = EXCLUDED.avatar_url,
-                session_token = EXCLUDED.session_token,
-                updated_at = NOW()
-            RETURNING id, session_token
-        """, (uid, user.full_name, user.email, user.whatsapp,
+            ON CONFLICT (email) DO NOTHING
+            RETURNING id
+        """, (uid, user.full_name, user.email.strip().lower(), user.whatsapp,
               user.age, user.role, nbhd, pwd_hash, user.avatar_url, token))
         row = cur.fetchone()
         conn.commit(); cur.close(); conn.close()
+        if not row:
+            return {"success": False, "error": "An account with this email already exists. Please sign in."}
         return {"success": True, "token": token, "user_id": row[0]}
     except Exception as e:
-        return {"success": False, "error": str(e)}
+        print(f"Register error: {e}")
+        return {"success": False, "error": "Registration failed"}
 
 class LoginData(BaseModel):
     email: str
@@ -229,16 +250,18 @@ def login(data: LoginData):
     try:
         conn = get_db()
         cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
-        cur.execute("SELECT * FROM users WHERE email = %s AND password_hash = %s",
-                    (data.email, hash_pwd(data.password)))
+        cur.execute("SELECT * FROM users WHERE LOWER(email) = %s", (data.email.strip().lower(),))
         user = cur.fetchone()
-        if not user:
+        if not user or not verify_pwd(data.password, user["password_hash"]):
             cur.close(); conn.close()
             return {"success": False, "error": "Invalid email or password"}
         token = secrets.token_urlsafe(32)
         cur2 = conn.cursor()
-        cur2.execute("UPDATE users SET session_token = %s, updated_at = NOW() WHERE id = %s",
-                     (token, user["id"]))
+        new_hash = user["password_hash"]
+        if not new_hash.startswith("pbkdf2$"):
+            new_hash = hash_pwd(data.password)  # upgrade old unsalted hash
+        cur2.execute("UPDATE users SET session_token = %s, password_hash = %s, updated_at = NOW() WHERE id = %s",
+                     (token, new_hash, user["id"]))
         conn.commit(); cur.close(); cur2.close(); conn.close()
         return {"success": True, "token": token, "user": {
             "id": user["id"], "full_name": user["full_name"],
@@ -307,9 +330,8 @@ def logout(authorization: Optional[str] = Header(None)):
 
 # ── ADMIN ─────────────────────────────────────────────
 @app.get("/admin/stats")
-def admin_stats(secret: str = Query(...)):
-    if secret != ADMIN_SECRET:
-        raise HTTPException(status_code=403, detail="Forbidden")
+def admin_stats(x_admin_secret: Optional[str] = Header(None)):
+    check_admin(x_admin_secret)
     try:
         conn = get_db()
         cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
@@ -330,9 +352,8 @@ def admin_stats(secret: str = Query(...)):
         return {"error": str(e)}
 
 @app.get("/admin/users")
-def admin_users(secret: str = Query(...), limit: int = 100, offset: int = 0):
-    if secret != ADMIN_SECRET:
-        raise HTTPException(status_code=403, detail="Forbidden")
+def admin_users(x_admin_secret: Optional[str] = Header(None), limit: int = 100, offset: int = 0):
+    check_admin(x_admin_secret)
     try:
         conn = get_db()
         cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
@@ -347,9 +368,8 @@ def admin_users(secret: str = Query(...), limit: int = 100, offset: int = 0):
         return {"users": [], "error": str(e)}
 
 @app.get("/admin/listings")
-def admin_listings(secret: str = Query(...), limit: int = 100, offset: int = 0):
-    if secret != ADMIN_SECRET:
-        raise HTTPException(status_code=403, detail="Forbidden")
+def admin_listings(x_admin_secret: Optional[str] = Header(None), limit: int = 100, offset: int = 0):
+    check_admin(x_admin_secret)
     try:
         conn = get_db()
         cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
@@ -504,9 +524,8 @@ def get_unread_count(authorization: Optional[str] = Header(None)):
 
 # ── MIGRATION ─────────────────────────────────────────────
 @app.get("/admin/migrate")
-def migrate(secret: str = Query(...)):
-    if secret != ADMIN_SECRET:
-        raise HTTPException(status_code=403, detail="Forbidden")
+def migrate(x_admin_secret: Optional[str] = Header(None)):
+    check_admin(x_admin_secret)
     try:
         conn = get_db()
         cur = conn.cursor()
