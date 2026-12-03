@@ -3,1208 +3,237 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Baita — Your next home, faster.</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@200;300;400;500&family=Heebo:wght@200;300;400&display=swap" rel="stylesheet">
+<title>Baita — Every flat in Tel Aviv. One app.</title>
+<meta name="description" content="Every rental in Tel Aviv from Yad2, Madlan, agencies, owners and Facebook groups, in one feed, with instant alerts.">
+<meta name="theme-color" content="#FF5A1F">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox='0 0 542 568' width='64' height='64' aria-hidden='true'><path fill='%231C1633' d='M116.50 481.50 c-16.70 -1.95 -30.80 -7.05 -41.35 -14.95 -5.85 -4.40 -5.85 -4.80 -0.40 -5.20 6.05 -0.45 10.40 -2.55 14.85 -7.25 3.70 -3.95 5.75 -7.30 7.60 -12.50 1.20 -3.40 2.80 -10.70 3.60 -16.35 0.20 -1.35 0.50 -46.80 0.70 -101 0.30 -86.65 0.40 -99.35 1.15 -105.50 1.90 -16.20 4.50 -25.85 9.90 -36.25 8.45 -16.55 20.05 -28 36.85 -36.40 12.40 -6.20 20.10 -8.45 38.10 -11.05 10.85 -1.55 20.55 -2.05 40.50 -2.05 19.65 0 28.40 0.55 41.25 2.45 9.30 1.40 10.95 1.80 17.95 4.10 23.20 7.70 36.55 20.85 42.05 41.55 1.50 5.70 2.70 16 2.55 22.55 -0.10 5.90 -0.50 6.45 -3.50 4.40 -5.80 -4 -14.75 -7.55 -23.30 -9.30 -13.70 -2.80 -16.25 -3 -39 -2.95 -19.70 0 -21.70 0.10 -27.55 1.10 -9.70 1.75 -15.20 3.40 -21.20 6.35 -10.50 5.20 -15.90 11.30 -19.60 22 -3.05 8.85 -2.80 1.55 -3.15 101.75 -0.35 97.95 -0.30 95.55 -2.80 108.25 -1.55 8 -5.25 17.15 -9.65 23.75 -5.60 8.50 -15.35 15.65 -26.50 19.45 -7.10 2.45 -12.15 3.15 -24.05 3.30 -6.20 0.10 -12.95 0 -15 -0.25z'/><path fill='%231C1633' d='M436.80 481.45 c-6.90 -0.75 -18.90 -2.90 -23.55 -4.25 -19.40 -5.60 -30.75 -12 -42.30 -23.75 -13.75 -14.05 -21.95 -30.65 -26.45 -53.35 -2.85 -14.50 -2.90 -16.60 -2.95 -115.75 -0.05 -62.05 -0.20 -90.20 -0.55 -90.90 -0.30 -0.55 -0.40 -1.20 -0.25 -1.45 0.40 -0.60 -0.55 -6.70 -2.10 -13.45 -1.85 -8.40 -5.15 -15.55 -9.80 -21.45 l-2.50 -3.20 1.05 -3.05 c3.35 -9.95 4.50 -24.30 2.80 -34.95 -0.40 -2.75 -0.65 -5.25 -0.55 -5.65 0.30 -0.70 1.30 -0.65 11.10 0.55 20.15 2.45 38.80 7.65 52.25 14.60 8.75 4.55 10.65 5.70 16.80 10.50 15.65 12.10 24.05 30.25 25.65 55.35 0.25 3.60 0.45 45.65 0.50 93.50 0.05 47.85 0.20 91.05 0.35 96 0.45 17.05 2.25 34.70 4.90 49.10 3.15 17.05 10.65 38.15 17.10 48.25 1.15 1.80 2 3.45 1.85 3.60 -0.45 0.45 -18.75 0.25 -23.35 -0.25z'/><path fill='%231C1633' d='M265.75 343.35 c-5.85 -1.95 -9.90 -6.05 -12.30 -12.55 -2.05 -5.65 -0.65 -13 3.60 -18.35 1.65 -2.10 6.25 -5.05 9.30 -5.95 4.25 -1.30 7.25 -1.15 11.60 0.50 5 1.95 8.80 5.20 10.85 9.35 1.35 2.70 1.45 3.30 1.45 8.65 0 5.50 -0.05 5.90 -1.60 8.80 -1.80 3.45 -5.30 6.85 -8.95 8.70 -2 1 -3.35 1.25 -7.20 1.35 -2.95 0.10 -5.50 -0.10 -6.75 -0.50z'/></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-:root{
-  --olive:#6B7535;--olive-light:#8FA048;--olive-dark:#4E5827;
-  --cream:#F5F0E8;--cream2:#EDE8DC;--cream3:#D8D2C4;
-  --white:#FDFAF5;--text:#1A1A10;--text-mid:#4A4A38;--text-muted:#8A8A72;
-  --nav-h:64px;
-}
-html{scroll-behavior:smooth}
-body{background:var(--cream);color:var(--text);font-family:'Jost',sans-serif;font-weight:300;overflow-x:hidden;-webkit-font-smoothing:antialiased}
-
-/* ── PAGE TRANSITION ─────────── */
-body{opacity:1;transition:opacity 0.35s ease}
-body.fade-out{opacity:0}
-
-/* ── NAV ─────────────────────── */
-nav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);display:flex;align-items:center;justify-content:space-between;padding:0 40px;z-index:300;transition:background 0.4s,backdrop-filter 0.4s,border-color 0.4s;border-bottom:0.5px solid transparent}
-nav.scrolled{background:rgba(245,240,232,0.88);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-bottom-color:var(--cream3)}
-nav.dark{background:transparent}
-.logo-wrap{display:flex;align-items:center;gap:10px;text-decoration:none}
-.logo-img{width:36px;height:36px;object-fit:contain}
-.logo-text{font-family:'Cormorant Garamond',serif;font-size:22px;letter-spacing:0.14em;color:white}
-nav.scrolled .logo-text{color:var(--text)}
-.nav-center{display:flex;gap:28px}
-.nav-link{font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:rgba(255,255,255,0.6);text-decoration:none;cursor:pointer;transition:color 0.2s;background:none;border:none;font-family:'Jost',sans-serif}
-.nav-link:hover{color:white}
-nav.scrolled .nav-link{color:var(--text-muted)}
-nav.scrolled .nav-link:hover{color:var(--olive)}
-.nav-right{display:flex;align-items:center;gap:12px}
-.nav-lang{display:flex;border:0.5px solid rgba(255,255,255,0.3);overflow:hidden;border-radius:4px}
-nav.scrolled .nav-lang{border-color:var(--cream3)}
-.lang-btn{font-size:10px;padding:7px 11px;background:transparent;border:none;color:rgba(255,255,255,0.6);cursor:pointer;font-family:'Jost',sans-serif;transition:all 0.2s}
-nav.scrolled .lang-btn{color:var(--text-muted)}
-.lang-btn.on{background:var(--olive);color:white}
-.nav-btn{font-family:'Jost',sans-serif;font-size:10px;letter-spacing:0.16em;text-transform:uppercase;padding:9px 20px;cursor:pointer;transition:all 0.2s;border-radius:0}
-.nav-btn.ghost{background:transparent;border:0.5px solid rgba(255,255,255,0.35);color:rgba(255,255,255,0.8)}
-nav.scrolled .nav-btn.ghost{border-color:var(--cream3);color:var(--text-muted)}
-.nav-btn.ghost:hover{border-color:white;color:white}
-nav.scrolled .nav-btn.ghost:hover{border-color:var(--olive);color:var(--olive)}
-.nav-btn.solid{background:var(--olive);color:white;border:none}
-.nav-btn.solid:hover{background:var(--olive-light)}
-
-/* ── HERO ────────────────────── */
-.hero{min-height:100svh;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
-
-/* Animated gradient background */
-.hero-bg{
-  position:absolute;inset:0;z-index:0;
-  background:
-    radial-gradient(ellipse 120% 80% at 60% 120%, #3a5a2a 0%, transparent 55%),
-    radial-gradient(ellipse 80% 60% at -10% 20%, #1a3040 0%, transparent 50%),
-    linear-gradient(160deg, #080f08 0%, #0d1a10 35%, #0a1520 70%, #060e0e 100%);
-  animation: heroBgShift 12s ease-in-out infinite alternate;
-}
-@keyframes heroBgShift{
-  0%{background-position:0% 0%,100% 100%,center}
-  100%{background-position:20% 10%,80% 90%,center}
-}
-
-/* Geometric shapes */
-.hero-geo{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
-.geo-circle{position:absolute;border-radius:50%;border:0.5px solid rgba(107,117,53,0.2)}
-.geo-c1{width:600px;height:600px;top:-100px;right:-150px;animation:floatGeo 15s ease-in-out infinite}
-.geo-c2{width:300px;height:300px;bottom:10%;left:5%;animation:floatGeo 10s ease-in-out infinite reverse}
-.geo-c3{width:150px;height:150px;top:30%;right:20%;border-color:rgba(255,255,255,0.06);animation:floatGeo 8s ease-in-out infinite 2s}
-.geo-line{position:absolute;background:rgba(107,117,53,0.12)}
-.geo-l1{width:0.5px;height:40%;top:30%;left:20%;animation:floatGeo 12s ease-in-out infinite 1s}
-.geo-l2{width:0.5px;height:25%;top:20%;right:30%;animation:floatGeo 9s ease-in-out infinite 3s}
-@keyframes floatGeo{
-  0%,100%{transform:translateY(0) scale(1)}
-  50%{transform:translateY(-18px) scale(1.03)}
-}
-
-/* Grain texture */
-.hero-grain{
-  position:absolute;inset:0;z-index:2;opacity:0.03;pointer-events:none;
-  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-  background-size:200px 200px;
-}
-
-.hero-overlay{position:absolute;inset:0;z-index:3;background:linear-gradient(to bottom,rgba(0,0,0,0.15) 0%,rgba(0,0,0,0) 40%,rgba(0,0,0,0.6) 100%)}
-
-.hero-content{position:relative;z-index:4;text-align:center;padding:calc(var(--nav-h)+60px) 24px 140px;display:flex;flex-direction:column;align-items:center}
-.hero-tag{font-size:10px;letter-spacing:0.34em;text-transform:uppercase;color:rgba(255,255,255,0.55);margin-bottom:28px;display:flex;align-items:center;gap:14px;opacity:0;transform:translateY(16px);animation:fadeUp 0.8s 0.3s forwards}
-.hero-tag::before,.hero-tag::after{content:'';display:block;width:24px;height:0.5px;background:rgba(255,255,255,0.35)}
-.hero-title{font-family:'Cormorant Garamond',serif;font-size:clamp(56px,11vw,116px);font-weight:300;line-height:0.95;letter-spacing:-0.02em;color:white;margin-bottom:0;opacity:0;transform:translateY(28px);animation:fadeUp 1s 0.45s forwards;text-shadow:0 2px 60px rgba(0,0,0,0.4)}
-.hero-title em{font-style:italic;color:#a8c060}
-.hero-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:44px;opacity:0;transform:translateY(16px);animation:fadeUp 0.8s 0.7s forwards}
-.btn-hero{font-family:'Jost',sans-serif;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;padding:16px 36px;cursor:pointer;transition:all 0.25s;border:none;text-decoration:none;display:inline-block}
-.btn-hero.primary{background:var(--olive);color:white}
-.btn-hero.primary:hover{background:var(--olive-light);transform:translateY(-2px)}
-.btn-hero.outline{background:transparent;border:0.5px solid rgba(255,255,255,0.3);color:white}
-.btn-hero.outline:hover{border-color:white;background:rgba(255,255,255,0.08);transform:translateY(-2px)}
-
-/* Slide indicators */
-.slide-indicators{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:4}
-.slide-dot{width:28px;height:1.5px;background:rgba(255,255,255,0.25);cursor:pointer;transition:all 0.3s;border-radius:2px}
-.slide-dot.on{background:white;width:44px}
-.slide-location{position:absolute;bottom:40px;right:40px;font-size:9px;letter-spacing:0.28em;text-transform:uppercase;color:rgba(255,255,255,0.4);z-index:4}
-
-/* Hero carousel backgrounds */
-.hero-bg-slides{position:absolute;inset:0;z-index:0}
-.bg-slide{position:absolute;inset:0;opacity:0;transition:opacity 1.6s cubic-bezier(0.4,0,0.2,1)}
-.bg-slide.on{opacity:1}
-.bg-slide:nth-child(1){background:radial-gradient(ellipse 100% 70% at 50% 110%,#2d5a27 0%,transparent 55%),radial-gradient(ellipse 60% 50% at 90% 0%,#1a3040 0%,transparent 45%),linear-gradient(155deg,#060c06 0%,#0d1a0e 40%,#081520 100%)}
-.bg-slide:nth-child(2){background:radial-gradient(ellipse 80% 60% at 20% 110%,#1a2d4a 0%,transparent 55%),radial-gradient(ellipse 50% 40% at 80% 0%,#2a1a40 0%,transparent 45%),linear-gradient(150deg,#030510 0%,#0a0a20 40%,#050515 100%)}
-.bg-slide:nth-child(3){background:radial-gradient(ellipse 90% 50% at 70% 110%,#4a3010 0%,transparent 50%),radial-gradient(ellipse 60% 50% at 10% 0%,#2a1a08 0%,transparent 45%),linear-gradient(145deg,#100800 0%,#20150a 40%,#15100a 100%)}
-.bg-slide:nth-child(4){background:radial-gradient(ellipse 80% 60% at 30% 110%,#0a2535 0%,transparent 55%),radial-gradient(ellipse 50% 40% at 70% 0%,#1a2a15 0%,transparent 45%),linear-gradient(160deg,#020810 0%,#081520 40%,#050e0a 100%)}
-.bg-slide.on{animation:bgKen 14s ease-in-out infinite alternate}
-@keyframes bgKen{from{transform:scale(1)}to{transform:scale(1.06)}}
-
-.hero-scroll{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;z-index:4;cursor:pointer;opacity:0;animation:fadeUp 0.8s 1.2s forwards}
-.scroll-track{width:0.5px;height:44px;background:rgba(255,255,255,0.15);position:relative;overflow:hidden}
-.scroll-track::after{content:'';position:absolute;top:-100%;left:0;width:100%;height:100%;background:linear-gradient(to bottom,transparent,rgba(255,255,255,0.6),transparent);animation:scrollPulse 2s 1.5s infinite}
-@keyframes scrollPulse{0%{top:-100%}100%{top:100%}}
-.scroll-lbl{font-size:8px;letter-spacing:0.24em;text-transform:uppercase;color:rgba(255,255,255,0.3)}
-
-/* ── SEARCH ──────────────────── */
-.search-section{padding:80px 24px;max-width:820px;margin:0 auto}
-.s-eyebrow{font-size:9px;letter-spacing:0.32em;text-transform:uppercase;color:var(--olive);margin-bottom:14px;display:flex;align-items:center;gap:10px}
-.s-eyebrow::before{content:'';display:block;width:16px;height:0.5px;background:var(--olive)}
-.s-heading{font-family:'Cormorant Garamond',serif;font-size:clamp(34px,6vw,56px);font-weight:300;color:var(--text);margin-bottom:44px;line-height:1.08}
-
-/* LUXURY PILL */
-.search-pill{display:flex;align-items:center;background:var(--white);border-radius:80px;border:0.5px solid var(--cream3);box-shadow:0 8px 48px rgba(107,117,53,0.1),0 2px 8px rgba(0,0,0,0.04);padding:8px 8px 8px 32px;transition:box-shadow 0.3s;position:relative}
-.search-pill:focus-within{box-shadow:0 12px 60px rgba(107,117,53,0.16),0 4px 12px rgba(0,0,0,0.06)}
-.sp-field{flex:1;padding:10px 8px;cursor:text;min-width:0;position:relative}
-.sp-sep{width:0.5px;height:36px;background:var(--cream3);flex-shrink:0}
-.sp-label{display:block;font-size:8px;letter-spacing:0.24em;text-transform:uppercase;color:var(--olive);margin-bottom:5px}
-.sp-val{font-size:14px;color:var(--text);font-weight:300;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;min-height:20px;display:flex;align-items:center;gap:6px}
-.sp-val.placeholder{color:var(--cream3)}
-.sp-val .clear-x{margin-left:auto;font-size:12px;color:var(--text-muted);cursor:pointer;flex-shrink:0;opacity:0;transition:opacity .2s}
-.sp-field:hover .sp-val .clear-x{opacity:1}
-.sp-btn{width:54px;height:54px;border-radius:50%;background:var(--olive);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:white;flex-shrink:0;transition:all 0.2s}
-.sp-btn:hover{background:var(--olive-light);transform:scale(1.05)}
-.sp-btn svg{width:18px;height:18px}
-
-/* Dropdowns */
-.sp-dropdown{
-  position:absolute;top:calc(100% + 12px);left:-20px;
-  background:var(--white);border:0.5px solid var(--cream3);
-  border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,0.12);
-  z-index:200;min-width:260px;
-  opacity:0;transform:translateY(-8px);pointer-events:none;
-  transition:all 0.25s cubic-bezier(0.34,1.56,0.64,1)
-}
-.sp-dropdown.open{opacity:1;transform:none;pointer-events:all}
-.dd-inner{padding:20px}
-.dd-title{font-size:8px;letter-spacing:0.26em;text-transform:uppercase;color:var(--text-muted);margin-bottom:14px}
-.dd-grid{display:flex;flex-wrap:wrap;gap:6px}
-.dd-chip{font-size:11px;letter-spacing:0.04em;padding:7px 14px;border:0.5px solid var(--cream3);color:var(--text-muted);cursor:pointer;transition:all .15s;background:transparent;border-radius:40px;white-space:nowrap}
-.dd-chip:hover{border-color:rgba(107,117,53,0.5);color:var(--text)}
-.dd-chip.on{background:var(--olive);color:white;border-color:var(--olive)}
-
-/* Filters dropdown */
-.filters-dd{
-  position:absolute;top:calc(100% + 12px);right:-20px;left:auto;
-  min-width:480px;
-}
-.fd-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px}
-.fd-item{cursor:pointer}
-.fd-item input{display:none}
-.fd-card{
-  display:flex;flex-direction:column;align-items:center;gap:8px;
-  padding:16px 12px;border:0.5px solid var(--cream3);
-  transition:all .18s;border-radius:12px;text-align:center;
-  background:var(--cream)
-}
-.fd-card:hover{border-color:rgba(107,117,53,0.4)}
-.fd-chk:checked + .fd-card{background:rgba(107,117,53,0.08);border-color:var(--olive)}
-.fd-icon{font-size:22px;line-height:1}
-.fd-name{font-size:10px;color:var(--text-mid);letter-spacing:0.06em;line-height:1.3}
-.fd-chk:checked + .fd-card .fd-name{color:var(--olive)}
-.fd-footer{display:flex;justify-content:space-between;align-items:center;padding-top:16px;border-top:0.5px solid var(--cream3)}
-.fd-clear{font-family:'Jost',sans-serif;font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:var(--text-muted);background:none;border:none;cursor:pointer;text-decoration:underline}
-.fd-apply{font-family:'Jost',sans-serif;font-size:10px;letter-spacing:0.18em;text-transform:uppercase;background:var(--olive);color:white;border:none;padding:11px 24px;cursor:pointer;border-radius:40px;transition:background .2s}
-.fd-apply:hover{background:var(--olive-light)}
-
-/* ── LISTINGS ────────────────── */
-.listings-wrap{max-width:1120px;margin:0 auto;padding:0 24px 100px}
-.ls-header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px}
-.ls-title{font-family:'Cormorant Garamond',serif;font-size:clamp(28px,5vw,44px);font-weight:300}
-.ls-count{font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:var(--text-muted)}
-.filter-row{display:flex;gap:6px;margin-bottom:28px;flex-wrap:wrap;align-items:center}
-.f-btn{font-family:'Jost',sans-serif;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;padding:8px 18px;border:0.5px solid var(--cream3);color:var(--text-muted);background:transparent;cursor:pointer;transition:all .18s;border-radius:40px}
-.f-btn.on{border-color:var(--olive);color:var(--olive);background:rgba(107,117,53,0.05)}
-.f-sort{font-family:'Jost',sans-serif;font-size:10px;background:transparent;border:0.5px solid var(--cream3);color:var(--text-muted);padding:8px 14px;cursor:pointer;margin-left:auto;outline:none;border-radius:40px}
-.listings-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--cream3)}
-.card{background:var(--cream);cursor:pointer;transition:background .2s;position:relative;overflow:hidden}
-.card:hover{background:var(--white)}
-.card-img{width:100%;aspect-ratio:4/3;position:relative;overflow:hidden}
-.card-grad{position:absolute;inset:0;transition:transform .6s cubic-bezier(0.25,0.46,0.45,0.94)}
-.card:hover .card-grad{transform:scale(1.04)}
-.card-src{position:absolute;top:12px;left:12px;background:rgba(253,250,245,0.9);backdrop-filter:blur(8px);font-size:8px;letter-spacing:0.18em;text-transform:uppercase;color:var(--olive);padding:5px 10px;border:0.5px solid rgba(107,117,53,0.2)}
-.card-save{position:absolute;top:12px;right:12px;width:32px;height:32px;background:rgba(253,250,245,0.9);backdrop-filter:blur(8px);border:0.5px solid rgba(107,117,53,0.15);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;transition:all .2s;color:var(--text-muted)}
-.card-save:hover,.card-save.on{background:var(--olive);color:white;border-color:var(--olive)}
-.card-new{position:absolute;bottom:12px;left:12px;font-size:8px;letter-spacing:0.18em;text-transform:uppercase;background:var(--olive);color:white;padding:4px 10px}
-.card-body{padding:20px 22px 24px}
-.card-hood{font-size:9px;letter-spacing:0.22em;text-transform:uppercase;color:var(--olive);margin-bottom:6px}
-.card-title{font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--text);margin-bottom:10px;line-height:1.2}
-.card-details{display:flex;gap:14px;font-size:11px;color:var(--text-muted);margin-bottom:14px}
-.card-price{font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--text);font-weight:300}
-.card-period{font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:var(--text-muted);margin-left:6px}
-
-/* ── MODAL ───────────────────── */
-#modal-overlay{position:fixed;inset:0;background:rgba(26,26,16,0.75);backdrop-filter:blur(10px);z-index:500;display:none;align-items:center;justify-content:center;padding:24px}
-#modal-overlay.open{display:flex}
-.modal{background:var(--white);width:100%;max-width:420px;padding:48px;position:relative;animation:modalIn .35s cubic-bezier(0.34,1.56,0.64,1)}
-.modal-close{position:absolute;top:20px;right:20px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-muted)}
-.modal-tabs{display:flex;gap:0;border-bottom:0.5px solid var(--cream3);margin-bottom:32px}
-.m-tab{font-size:10px;letter-spacing:0.16em;text-transform:uppercase;padding:12px 0;cursor:pointer;color:var(--text-muted);border-bottom:1.5px solid transparent;margin-bottom:-0.5px;transition:all .2s;margin-right:24px;background:none;border-left:none;border-right:none;border-top:none;font-family:'Jost',sans-serif}
-.m-tab.on{color:var(--olive);border-bottom-color:var(--olive)}
-.m-eyebrow{font-size:9px;letter-spacing:0.28em;text-transform:uppercase;color:var(--olive);margin-bottom:10px}
-.m-title{font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:300;margin-bottom:28px}
-.m-field{margin-bottom:20px}
-.m-field label{font-size:8px;letter-spacing:0.26em;text-transform:uppercase;color:var(--olive);display:block;margin-bottom:8px}
-.m-field input{width:100%;font-family:'Jost',sans-serif;font-size:14px;font-weight:300;padding:10px 0;border:none;border-bottom:0.5px solid var(--cream3);background:transparent;outline:none;color:var(--text);transition:border-color .2s}
-.m-field input:focus{border-bottom-color:var(--olive)}
-.m-field input::placeholder{color:var(--cream3)}
-.m-btn{width:100%;background:var(--olive);color:white;font-family:'Jost',sans-serif;font-size:10px;letter-spacing:0.22em;text-transform:uppercase;padding:16px;border:none;cursor:pointer;transition:background .2s;margin-top:8px}
-.m-btn:hover{background:var(--olive-light)}
-.m-err{font-size:11px;color:#c0392b;margin-top:12px;display:none}
-.m-foot{font-size:11px;color:var(--text-muted);text-align:center;margin-top:16px}
-.m-foot a{color:var(--olive);cursor:pointer;text-decoration:none}
-
-/* ── ANIMATIONS ──────────────── */
-@keyframes fadeUp{to{opacity:1;transform:none}}
-@keyframes modalIn{from{opacity:0;transform:scale(0.94) translateY(16px)}to{opacity:1;transform:none}}
-
-/* ── MOBILE ──────────────────── */
-@media(max-width:768px){
-  nav{padding:0 20px}
-  .nav-center{display:none}
-  .nav-btn.ghost{display:none}
-  .hero-title{font-size:52px;letter-spacing:-0.01em}
-  .search-pill{border-radius:20px;padding:16px 20px;flex-direction:column;align-items:stretch;gap:0}
-  .sp-sep{width:100%;height:0.5px;margin:8px 0}
-  .sp-btn{width:100%;border-radius:12px;height:48px;margin-top:8px}
-  .listings-grid{grid-template-columns:1fr}
-  .filters-dd{min-width:100%;right:0;left:0}
-  .fd-grid{grid-template-columns:repeat(2,1fr)}
-  .modal{padding:36px 24px}
-  .slide-location{display:none}
-  .search-section,.listings-wrap{padding-left:20px;padding-right:20px}
-}
-
-/* ── SPLIT SCREEN ────────────────── */
-.split-section {
-  display: grid;
-  grid-template-columns: 440px 1fr;
-  height: calc(100vh - var(--nav-h));
-  position: relative;
-  overflow: hidden;
-}
-.split-left {
-  overflow-y: auto;
-  background: var(--cream);
-  border-right: 0.5px solid var(--cream3);
-  display: flex;
-  flex-direction: column;
-}
-.split-left::-webkit-scrollbar { width: 3px; }
-.split-left::-webkit-scrollbar-track { background: transparent; }
-.split-left::-webkit-scrollbar-thumb { background: var(--cream3); border-radius: 2px; }
-.split-header {
-  padding: 28px 28px 0;
-  background: var(--cream);
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  border-bottom: 0.5px solid var(--cream3);
-  padding-bottom: 16px;
-}
-.split-header .ls-title {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 28px;
-  font-weight: 300;
-  margin-bottom: 12px;
-}
-.split-header .filter-row {
-  display: flex;
-  gap: 5px;
-  flex-wrap: wrap;
-  align-items: center;
-  margin-bottom: 0;
-}
-.split-right {
-  position: relative;
-  overflow: hidden;
-}
-#map {
-  width: 100%;
-  height: 100%;
-}
-.leaflet-control-attribution { display: none !important; }
-.leaflet-control-zoom {
-  border: none !important;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.12) !important;
-  overflow: hidden;
-  border-radius: 8px !important;
-}
-.leaflet-control-zoom a {
-  background: white !important;
-  color: #1A1A10 !important;
-  border: none !important;
-  border-bottom: 0.5px solid #DDD8CC !important;
-  font-size: 16px !important;
-  line-height: 28px !important;
-  width: 30px !important;
-  height: 30px !important;
-}
-.leaflet-control-zoom a:hover { background: #F5F0E8 !important; }
-.leaflet-popup-content-wrapper {
-  border-radius: 16px !important;
-  padding: 0 !important;
-  box-shadow: 0 20px 60px rgba(0,0,0,0.18) !important;
-  border: 0.5px solid #DDD8CC !important;
-  overflow: hidden;
-}
-.leaflet-popup-tip-container { display: none; }
-.leaflet-popup-content { margin: 0 !important; }
-.leaflet-popup-close-button {
-  top: 8px !important;
-  right: 8px !important;
-  color: rgba(255,255,255,0.8) !important;
-  font-size: 18px !important;
-  z-index: 10;
-}
-
-/* ── IMMERSIVE CARDS ──────────── */
-.cards-list {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  background: var(--cream3);
-  flex: 1;
-}
-.listing-card-new {
-  background: var(--cream);
-  cursor: pointer;
-  transition: background 0.2s;
-  position: relative;
-  overflow: hidden;
-}
-.listing-card-new:hover { background: var(--white); }
-.listing-card-new.highlighted { background: var(--white); box-shadow: inset 3px 0 0 var(--olive); }
-.lcn-img {
-  width: 100%;
-  height: 220px;
-  position: relative;
-  overflow: hidden;
-  border-radius: 12px 12px 0 0;
-}
-.listing-card-new {
-  border-radius: 16px;
-  overflow: hidden;
-  margin: 8px;
-}
-.cards-list {
-  gap: 0 !important;
-  background: transparent !important;
-}
-.lcn-gradient {
-  position: absolute;
-  inset: 0;
-  transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  border-radius: 12px 12px 0 0;
-}
-.listing-card-new:hover .lcn-gradient { transform: scale(1.03); }
-.lcn-overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgba(10,10,5,0.5) 0%, transparent 60%);
-}
-.lcn-price-tag {
-  position: absolute;
-  bottom: 14px;
-  left: 14px;
-  background: rgba(253,250,245,0.92);
-  backdrop-filter: blur(8px);
-  padding: 6px 12px;
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 18px;
-  font-weight: 400;
-  color: var(--text);
-  border: 0.5px solid rgba(107,117,53,0.2);
-}
-.lcn-price-tag span {
-  font-family: 'Jost', sans-serif;
-  font-size: 9px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  margin-left: 4px;
-}
-.lcn-src {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  background: rgba(253,250,245,0.9);
-  backdrop-filter: blur(8px);
-  font-size: 8px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--olive);
-  padding: 4px 9px;
-  border: 0.5px solid rgba(107,117,53,0.2);
-}
-.lcn-save {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  width: 30px;
-  height: 30px;
-  background: rgba(253,250,245,0.9);
-  backdrop-filter: blur(8px);
-  border: 0.5px solid rgba(107,117,53,0.15);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 13px;
-  cursor: pointer;
-  transition: all 0.2s;
-  color: var(--text-muted);
-}
-.lcn-save:hover, .lcn-save.on { background: var(--olive); color: white; border-color: var(--olive); }
-.lcn-new {
-  position: absolute;
-  bottom: 14px;
-  right: 14px;
-  font-size: 7px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  background: var(--olive);
-  color: white;
-  padding: 4px 8px;
-}
-.lcn-body { padding: 18px 20px 20px; }
-.lcn-hood {
-  font-size: 8px;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: var(--olive);
-  margin-bottom: 6px;
-}
-.lcn-title {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 21px;
-  color: var(--text);
-  margin-bottom: 10px;
-  line-height: 1.15;
-}
-.lcn-details {
-  display: flex;
-  gap: 12px;
-  font-size: 11px;
-  color: var(--text-muted);
-}
-.lcn-detail { display: flex; align-items: center; gap: 4px; }
-
-.load-more-wrap { padding: 24px; text-align: center; }
-.load-more-btn {
-  font-family: 'Jost', sans-serif;
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  background: transparent;
-  border: 0.5px solid var(--cream3);
-  color: var(--text-muted);
-  padding: 12px 28px;
-  cursor: pointer;
-  transition: all 0.2s;
-  border-radius: 40px;
-}
-.load-more-btn:hover { border-color: var(--olive); color: var(--olive); }
-
-/* MAP MARKER */
-.map-marker {
-  background: #1A1A10;
-  color: white;
-  font-family: 'Jost', sans-serif;
-  font-size: 11px;
-  font-weight: 400;
-  letter-spacing: 0.04em;
-  padding: 7px 12px;
-  border-radius: 20px;
-  white-space: nowrap;
-  cursor: pointer;
-  border: 1.5px solid white;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.25), 0 1px 4px rgba(0,0,0,0.15);
-  transition: all 0.25s cubic-bezier(0.34,1.56,0.64,1);
-  position: relative;
-  transform-origin: bottom center;
-}
-.map-marker::after {
-  content: '';
-  position: absolute;
-  bottom: -7px;
-  left: 50%;
-  transform: translateX(-50%);
-  border: 5px solid transparent;
-  border-top-color: #1A1A10;
-  border-bottom: none;
-}
-.map-marker:hover {
-  transform: scale(1.08) translateY(-2px);
-  background: #6B7535;
-}
-.map-marker.active {
-  background: #6B7535;
-  transform: scale(1.12) translateY(-3px);
-  box-shadow: 0 8px 28px rgba(107,117,53,0.4), 0 2px 8px rgba(0,0,0,0.2);
-}
-
-/* MAP POPUP */
-.map-popup {
-  background: var(--white);
-  border: 0.5px solid var(--cream3);
-  padding: 0;
-  border-radius: 12px;
-  overflow: hidden;
-  width: 240px;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.15);
-  cursor: pointer;
-}
-.mp-img {
-  width: 100%;
-  height: 130px;
-}
-.mp-body { padding: 12px 14px; }
-.mp-hood { font-size: 8px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--olive); margin-bottom: 4px; }
-.mp-title { font-family: 'Cormorant Garamond', serif; font-size: 16px; color: var(--text); margin-bottom: 6px; }
-.mp-price { font-family: 'Cormorant Garamond', serif; font-size: 18px; color: var(--text); }
-.mp-price span { font-family: 'Jost', sans-serif; font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); margin-left: 4px; }
-
-@media (max-width: 900px) {
-  .split-section {
-    grid-template-columns: 1fr;
-    height: auto;
-    position: static;
-  }
-  .split-right { height: 400px; }
-  .split-left { overflow-y: visible; }
-}
-
-/* ── FOOTER ──────────────────── */
-#site-footer {
-  background: #0e0e0a;
-  color: rgba(255,255,255,0.4);
-  padding: 64px 0 32px;
-  font-family: 'Jost', sans-serif;
-  font-weight: 300;
-}
-.footer-inner { max-width: 1120px; margin: 0 auto; padding: 0 40px; }
-.footer-top {
-  display: grid;
-  grid-template-columns: 280px 1fr;
-  gap: 80px;
-  padding-bottom: 48px;
-  border-bottom: 0.5px solid rgba(255,255,255,0.06);
-  margin-bottom: 32px;
-}
-.footer-brand {}
-.footer-logo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 20px;
-}
-.footer-logo span {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 22px;
-  letter-spacing: 0.14em;
-  color: rgba(255,255,255,0.7);
-}
-.footer-tagline {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 18px;
-  font-weight: 300;
-  color: rgba(255,255,255,0.5);
-  font-style: italic;
-  margin-bottom: 12px;
-}
-.footer-sub {
-  font-size: 12px;
-  line-height: 1.8;
-  color: rgba(255,255,255,0.25);
-}
-.footer-links {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 32px;
-}
-.footer-col {}
-.footer-col-title {
-  font-size: 9px;
-  letter-spacing: 0.26em;
-  text-transform: uppercase;
-  color: rgba(255,255,255,0.5);
-  margin-bottom: 16px;
-  font-weight: 400;
-}
-.footer-col a {
-  display: block;
-  font-size: 12px;
-  color: rgba(255,255,255,0.25);
-  text-decoration: none;
-  margin-bottom: 10px;
-  cursor: pointer;
-  transition: color 0.2s;
-  letter-spacing: 0.02em;
-}
-.footer-col a:hover { color: rgba(255,255,255,0.6); }
-.footer-bottom {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 16px;
-}
-.footer-copy {
-  font-size: 11px;
-  color: rgba(255,255,255,0.2);
-  letter-spacing: 0.08em;
-}
-.footer-langs {
-  display: flex;
-  gap: 10px;
-  font-size: 11px;
-  color: rgba(255,255,255,0.2);
-}
-.footer-langs span { cursor: pointer; transition: color 0.2s; }
-.footer-langs span:hover { color: rgba(255,255,255,0.5); }
-.footer-sources {
-  display: flex;
-  gap: 10px;
-  font-size: 11px;
-  color: rgba(255,255,255,0.15);
-  letter-spacing: 0.06em;
-}
-@media(max-width:768px) {
-  .footer-top { grid-template-columns: 1fr; gap: 40px; }
-  .footer-links { grid-template-columns: repeat(2,1fr); gap: 24px; }
-  .footer-inner { padding: 0 20px; }
-  .footer-bottom { flex-direction: column; align-items: flex-start; gap: 12px; }
-}
-
-/* ── ROUNDED BUTTONS GLOBAL ── */
-.nav-btn, .nav-cta, .btn-hero, .btn-primary, .search-btn, .sp-btn,
-.gate-btn, .dp-btn, .pp-save, .pp-signout, .cta-btn, .load-more-btn,
-.fp, .f-btn, .f-sort, .fd-apply, .fd-clear, .lang-btn, .nav-btn.ghost,
-.nav-btn.solid, .nav-link, button.nav-back, .m-btn, .gate-btn,
-.suc-btn, .btn-back, .save-btn, .sp-btn, .m-tab { border-radius: 40px !important; }
-.search-pill { border-radius: 60px !important; }
-.modal, .gate-box, .post-modal { border-radius: 16px !important; }
-.sp-dropdown, .filters-dd { border-radius: 16px !important; }
-
-/* ── ABOUT SECTION (inline) ── */
-.about-intro{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:120px 40px 80px;text-align:center;background:#0a0a07;position:relative;overflow:hidden}
-.about-intro .hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 80%,rgba(107,117,53,0.12) 0%,transparent 60%);pointer-events:none}
-.about-intro .hero-grain{position:absolute;inset:0;opacity:0.025;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n2'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n2)'/%3E%3C/svg%3E");background-size:200px}
-.about-logo-wrap{position:relative;z-index:1;margin-bottom:48px}
-.about-tagline{font-family:'Cormorant Garamond',serif;font-size:clamp(40px,8vw,80px);font-weight:300;line-height:1.05;letter-spacing:-0.02em;color:white;position:relative;z-index:1;margin-bottom:28px}
-.about-tagline em{font-style:italic;color:#a8c060}
-.about-sub{font-size:clamp(14px,2vw,17px);color:rgba(255,255,255,0.4);line-height:1.9;max-width:560px;position:relative;z-index:1;margin:0 auto}
-.manifesto{background:var(--cream);padding:120px 40px;text-align:center}
-.manifesto-inner{max-width:720px;margin:0 auto}
-.section-tag-about{font-size:9px;letter-spacing:0.32em;text-transform:uppercase;color:var(--olive);margin-bottom:20px;display:flex;align-items:center;justify-content:center;gap:12px}
-.section-tag-about::before,.section-tag-about::after{content:'';display:block;width:20px;height:0.5px;background:var(--olive)}
-.manifesto-quote{font-family:'Cormorant Garamond',serif;font-size:clamp(28px,5vw,52px);font-weight:300;line-height:1.15;color:var(--text);margin-bottom:40px}
-.manifesto-quote em{font-style:italic;color:var(--olive)}
-.manifesto-body{font-size:15px;color:var(--text-muted);line-height:2;max-width:580px;margin:0 auto}
-.values-section{background:#0e0e0a;padding:100px 40px}
-.values-inner{max-width:1000px;margin:0 auto}
-.values-header{text-align:center;margin-bottom:64px}
-.values-title{font-family:'Cormorant Garamond',serif;font-size:clamp(32px,5vw,52px);font-weight:300;color:white;margin-bottom:12px}
-.values-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(255,255,255,0.04)}
-.value-card{padding:40px 36px;background:#0e0e0a;transition:background .2s}
-.value-card:hover{background:#111108}
-.value-num{font-family:'Jost',sans-serif;font-size:52px;font-weight:200;color:var(--olive-light);line-height:1;margin-bottom:16px;letter-spacing:-0.02em}
-.value-name{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:300;color:white;margin-bottom:12px}
-.value-desc{font-size:13px;color:rgba(255,255,255,0.3);line-height:1.85}
-.story-section{background:var(--cream);padding:120px 40px}
-.story-inner{max-width:800px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
-.story-heading{font-family:'Cormorant Garamond',serif;font-size:clamp(32px,5vw,48px);font-weight:300;line-height:1.1;color:var(--text);margin-bottom:24px}
-.story-body-text{font-size:14px;color:var(--text-muted);line-height:2}
-.story-body-text p{margin-bottom:16px}
-.story-visual{display:flex;flex-direction:column;gap:16px}
-.story-stat{background:white;border:0.5px solid var(--cream3);padding:24px 28px}
-.stat-num-about{font-family:'Cormorant Garamond',serif;font-size:44px;font-weight:300;color:var(--olive);line-height:1;margin-bottom:6px}
-.stat-lbl-about{font-size:9px;letter-spacing:0.22em;text-transform:uppercase;color:var(--text-muted)}
-.cta-about{background:var(--olive);padding:100px 40px;text-align:center}
-.cta-title-about{font-family:'Cormorant Garamond',serif;font-size:clamp(36px,6vw,64px);font-weight:300;color:white;line-height:1.1;margin-bottom:16px}
-.cta-title-about em{font-style:italic}
-.cta-sub-about{font-size:14px;color:rgba(255,255,255,0.65);margin-bottom:40px;line-height:1.8}
-.cta-btns-about{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-.cta-btn-about{font-family:'Jost',sans-serif;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;padding:16px 36px;cursor:pointer;transition:all .25s;text-decoration:none;display:inline-block;border-radius:40px;border:none}
-.cta-btn-about.white{background:white;color:var(--olive)}
-.cta-btn-about.white:hover{background:var(--cream);transform:translateY(-2px)}
-.cta-btn-about.outline{background:transparent;border:0.5px solid rgba(255,255,255,0.4);color:white}
-.cta-btn-about.outline:hover{border-color:white;transform:translateY(-2px)}
-@media(max-width:768px){
-  .values-grid{grid-template-columns:1fr}
-  .story-inner{grid-template-columns:1fr;gap:40px}
-  .cta-btns-about{flex-direction:column;align-items:center}
-  .about-intro{padding:80px 24px}
-}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;-webkit-font-smoothing:antialiased}
+a{color:inherit}a:hover{opacity:0.75}
+.phones > div:first-child{}
+@media (max-width: 820px){ .phone-side{display:none !important} }
+@media (max-width: 440px){ .phone-main{transform:scale(0.82);transform-origin:top center;margin-bottom:-150px} }
 </style>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 </head>
 <body>
+<div style="width: 100%; background: #FFFFFF; color: #1C1633; font-family: Inter, sans-serif; overflow: hidden">
 
-<nav id="nav" class="dark">
-  <a href="/" class="logo-wrap">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 542 568" style="width:36px;height:36px">
-  <defs>
-    <style>
-      :root { --dur: 3.5s; }
+  <header style="max-width: 1200px; margin: 0 auto; padding: 22px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+    <a href="index.html" style="text-decoration: none; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 30px; letter-spacing: -0.05em">baita<span style="color: #FF5A1F">.</span></a>
+    <nav aria-label="Main" style="display: flex; flex-wrap: wrap; align-items: center; gap: 28px; font-size: 15px; font-weight: 500; color: #4A4360">
+      <a href="#features" style="text-decoration: none">Features</a>
+      <a href="#pros" style="text-decoration: none">For agents</a>
+      <a href="#" onclick="toggleLang();return false" id="lang-link" style="text-decoration: none">עברית</a>
+      <a href="dashboard.html" style="text-decoration: none">Sign in</a>
+      <a href="join.html" style="text-decoration: none; padding: 11px 18px; border-radius: 999px; background: #1C1633; color: #FFFFFF; font-weight: 600">Join Baita</a>
+    </nav>
+  </header>
 
-      @keyframes left-piece {
-        0%   { transform: translate(-420px, 180px) rotate(-55deg) scale(0.4); opacity:0; }
-        3%   { opacity:1; }
-        24%  { transform: translate(16px, -6px) rotate(3deg) scale(1.04); opacity:1; }
-        29%  { transform: translate(-4px, 3px) rotate(-1deg) scale(0.98); }
-        33%, 100% { transform: translate(0,0) rotate(0deg) scale(1); opacity:1; }
-      }
-
-      @keyframes right-piece {
-        0%,10% { transform: translate(400px, -200px) rotate(50deg) scale(0.4); opacity:0; }
-        13%    { opacity:1; }
-        34%    { transform: translate(-12px, 7px) rotate(-3deg) scale(1.04); opacity:1; }
-        39%    { transform: translate(3px, -2px) rotate(1deg) scale(0.98); }
-        43%, 100% { transform: translate(0,0) rotate(0deg) scale(1); opacity:1; }
-      }
-
-      @keyframes dot-piece {
-        0%,20% { transform: translate(0, -360px) scale(0.15); opacity:0; }
-        23%    { opacity:1; }
-        46%    { transform: translate(0, 22px) scale(1.4); opacity:1; }
-        51%    { transform: translate(0, -8px) scale(0.82); }
-        55%    { transform: translate(0, 5px) scale(1.1); }
-        58%    { transform: translate(0, -2px) scale(0.97); }
-        61%, 100% { transform: translate(0,0) scale(1); opacity:1; }
-      }
-
-      .piece-left  { fill:#6e703c; animation: left-piece  var(--dur) cubic-bezier(0.12,0.9,0.2,1) 1 forwards; transform-origin: 175px 380px; }
-      .piece-right { fill:#6e703c; animation: right-piece var(--dur) cubic-bezier(0.12,0.9,0.2,1) 1 forwards; transform-origin: 400px 360px; }
-      .piece-dot   { fill:#6e703c; animation: dot-piece   var(--dur) cubic-bezier(0.22,1,0.36,1) 1 forwards; transform-origin: 271px 330px; }
-      
-/* ── ABOUT SECTION (inline) ── */
-.about-intro{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:120px 40px 80px;text-align:center;background:#0a0a07;position:relative;overflow:hidden}
-.about-intro .hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 80%,rgba(107,117,53,0.12) 0%,transparent 60%);pointer-events:none}
-.about-intro .hero-grain{position:absolute;inset:0;opacity:0.025;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n2'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n2)'/%3E%3C/svg%3E");background-size:200px}
-.about-logo-wrap{position:relative;z-index:1;margin-bottom:48px}
-.about-tagline{font-family:'Cormorant Garamond',serif;font-size:clamp(40px,8vw,80px);font-weight:300;line-height:1.05;letter-spacing:-0.02em;color:white;position:relative;z-index:1;margin-bottom:28px}
-.about-tagline em{font-style:italic;color:#a8c060}
-.about-sub{font-size:clamp(14px,2vw,17px);color:rgba(255,255,255,0.4);line-height:1.9;max-width:560px;position:relative;z-index:1;margin:0 auto}
-.manifesto{background:var(--cream);padding:120px 40px;text-align:center}
-.manifesto-inner{max-width:720px;margin:0 auto}
-.section-tag-about{font-size:9px;letter-spacing:0.32em;text-transform:uppercase;color:var(--olive);margin-bottom:20px;display:flex;align-items:center;justify-content:center;gap:12px}
-.section-tag-about::before,.section-tag-about::after{content:'';display:block;width:20px;height:0.5px;background:var(--olive)}
-.manifesto-quote{font-family:'Cormorant Garamond',serif;font-size:clamp(28px,5vw,52px);font-weight:300;line-height:1.15;color:var(--text);margin-bottom:40px}
-.manifesto-quote em{font-style:italic;color:var(--olive)}
-.manifesto-body{font-size:15px;color:var(--text-muted);line-height:2;max-width:580px;margin:0 auto}
-.values-section{background:#0e0e0a;padding:100px 40px}
-.values-inner{max-width:1000px;margin:0 auto}
-.values-header{text-align:center;margin-bottom:64px}
-.values-title{font-family:'Cormorant Garamond',serif;font-size:clamp(32px,5vw,52px);font-weight:300;color:white;margin-bottom:12px}
-.values-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(255,255,255,0.04)}
-.value-card{padding:40px 36px;background:#0e0e0a;transition:background .2s}
-.value-card:hover{background:#111108}
-.value-num{font-family:'Jost',sans-serif;font-size:52px;font-weight:200;color:var(--olive-light);line-height:1;margin-bottom:16px;letter-spacing:-0.02em}
-.value-name{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:300;color:white;margin-bottom:12px}
-.value-desc{font-size:13px;color:rgba(255,255,255,0.3);line-height:1.85}
-.story-section{background:var(--cream);padding:120px 40px}
-.story-inner{max-width:800px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
-.story-heading{font-family:'Cormorant Garamond',serif;font-size:clamp(32px,5vw,48px);font-weight:300;line-height:1.1;color:var(--text);margin-bottom:24px}
-.story-body-text{font-size:14px;color:var(--text-muted);line-height:2}
-.story-body-text p{margin-bottom:16px}
-.story-visual{display:flex;flex-direction:column;gap:16px}
-.story-stat{background:white;border:0.5px solid var(--cream3);padding:24px 28px}
-.stat-num-about{font-family:'Cormorant Garamond',serif;font-size:44px;font-weight:300;color:var(--olive);line-height:1;margin-bottom:6px}
-.stat-lbl-about{font-size:9px;letter-spacing:0.22em;text-transform:uppercase;color:var(--text-muted)}
-.cta-about{background:var(--olive);padding:100px 40px;text-align:center}
-.cta-title-about{font-family:'Cormorant Garamond',serif;font-size:clamp(36px,6vw,64px);font-weight:300;color:white;line-height:1.1;margin-bottom:16px}
-.cta-title-about em{font-style:italic}
-.cta-sub-about{font-size:14px;color:rgba(255,255,255,0.65);margin-bottom:40px;line-height:1.8}
-.cta-btns-about{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-.cta-btn-about{font-family:'Jost',sans-serif;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;padding:16px 36px;cursor:pointer;transition:all .25s;text-decoration:none;display:inline-block;border-radius:40px;border:none}
-.cta-btn-about.white{background:white;color:var(--olive)}
-.cta-btn-about.white:hover{background:var(--cream);transform:translateY(-2px)}
-.cta-btn-about.outline{background:transparent;border:0.5px solid rgba(255,255,255,0.4);color:white}
-.cta-btn-about.outline:hover{border-color:white;transform:translateY(-2px)}
-@media(max-width:768px){
-  .values-grid{grid-template-columns:1fr}
-  .story-inner{grid-template-columns:1fr;gap:40px}
-  .cta-btns-about{flex-direction:column;align-items:center}
-  .about-intro{padding:80px 24px}
-}
-</style>
-  </defs>
-
-  <path class="piece-left" d="M116.50 481.50 c-16.70 -1.95 -30.80 -7.05 -41.35 -14.95 -5.85 -4.40 -5.85 -4.80 -0.40 -5.20 6.05 -0.45 10.40 -2.55 14.85 -7.25 3.70 -3.95 5.75 -7.30 7.60 -12.50 1.20 -3.40 2.80 -10.70 3.60 -16.35 0.20 -1.35 0.50 -46.80 0.70 -101 0.30 -86.65 0.40 -99.35 1.15 -105.50 1.90 -16.20 4.50 -25.85 9.90 -36.25 8.45 -16.55 20.05 -28 36.85 -36.40 12.40 -6.20 20.10 -8.45 38.10 -11.05 10.85 -1.55 20.55 -2.05 40.50 -2.05 19.65 0 28.40 0.55 41.25 2.45 9.30 1.40 10.95 1.80 17.95 4.10 23.20 7.70 36.55 20.85 42.05 41.55 1.50 5.70 2.70 16 2.55 22.55 -0.10 5.90 -0.50 6.45 -3.50 4.40 -5.80 -4 -14.75 -7.55 -23.30 -9.30 -13.70 -2.80 -16.25 -3 -39 -2.95 -19.70 0 -21.70 0.10 -27.55 1.10 -9.70 1.75 -15.20 3.40 -21.20 6.35 -10.50 5.20 -15.90 11.30 -19.60 22 -3.05 8.85 -2.80 1.55 -3.15 101.75 -0.35 97.95 -0.30 95.55 -2.80 108.25 -1.55 8 -5.25 17.15 -9.65 23.75 -5.60 8.50 -15.35 15.65 -26.50 19.45 -7.10 2.45 -12.15 3.15 -24.05 3.30 -6.20 0.10 -12.95 0 -15 -0.25z"/>
-
-  <path class="piece-right" d="M436.80 481.45 c-6.90 -0.75 -18.90 -2.90 -23.55 -4.25 -19.40 -5.60 -30.75 -12 -42.30 -23.75 -13.75 -14.05 -21.95 -30.65 -26.45 -53.35 -2.85 -14.50 -2.90 -16.60 -2.95 -115.75 -0.05 -62.05 -0.20 -90.20 -0.55 -90.90 -0.30 -0.55 -0.40 -1.20 -0.25 -1.45 0.40 -0.60 -0.55 -6.70 -2.10 -13.45 -1.85 -8.40 -5.15 -15.55 -9.80 -21.45 l-2.50 -3.20 1.05 -3.05 c3.35 -9.95 4.50 -24.30 2.80 -34.95 -0.40 -2.75 -0.65 -5.25 -0.55 -5.65 0.30 -0.70 1.30 -0.65 11.10 0.55 20.15 2.45 38.80 7.65 52.25 14.60 8.75 4.55 10.65 5.70 16.80 10.50 15.65 12.10 24.05 30.25 25.65 55.35 0.25 3.60 0.45 45.65 0.50 93.50 0.05 47.85 0.20 91.05 0.35 96 0.45 17.05 2.25 34.70 4.90 49.10 3.15 17.05 10.65 38.15 17.10 48.25 1.15 1.80 2 3.45 1.85 3.60 -0.45 0.45 -18.75 0.25 -23.35 -0.25z"/>
-
-  <path class="piece-dot" d="M265.75 343.35 c-5.85 -1.95 -9.90 -6.05 -12.30 -12.55 -2.05 -5.65 -0.65 -13 3.60 -18.35 1.65 -2.10 6.25 -5.05 9.30 -5.95 4.25 -1.30 7.25 -1.15 11.60 0.50 5 1.95 8.80 5.20 10.85 9.35 1.35 2.70 1.45 3.30 1.45 8.65 0 5.50 -0.05 5.90 -1.60 8.80 -1.80 3.45 -5.30 6.85 -8.95 8.70 -2 1 -3.35 1.25 -7.20 1.35 -2.95 0.10 -5.50 -0.10 -6.75 -0.50z"/>
-</svg>
-    <span class="logo-text">baita</span>
-  </a>
-<div class="nav-center"></div>
-  <div class="nav-right">
-    <div class="nav-lang">
-      <button class="lang-btn on" onclick="setLang('en')">EN</button>
-      <button class="lang-btn" onclick="setLang('he')">&#x05E2;&#x05D1;</button>
+  <section style="max-width: 1200px; margin: 0 auto; padding: 72px 24px 0; display: flex; flex-direction: column; align-items: center; gap: 24px; text-align: center">
+    <span style="padding: 7px 14px; border-radius: 999px; background: #FFF4E8; font-size: 14px; font-weight: 600; color: #4A4360"><span style="color: #FF5A1F">●</span> Live in Tel Aviv · Free</span>
+    <h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(48px, 7vw, 96px); line-height: 0.95; letter-spacing: -0.05em">Every flat in Tel Aviv.<br><span style="color: #FF5A1F">One app.</span></h1>
+    <p style="margin: 0; font-size: 20px; line-height: 1.5; color: #4A4360; max-width: 560px">Yad2, Madlan, agencies, owners and the Facebook groups, in one feed. Alerts the minute something drops.</p>
+    <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 8px">
+      <a href="join.html" style="text-decoration: none; padding: 16px 24px; border-radius: 16px; background: #1C1633; color: #FFFFFF; font-weight: 600; font-size: 16px">Join Baita, free</a>
+      <a href="dashboard.html" style="text-decoration: none; padding: 16px 24px; border-radius: 16px; background: #F3EFE8; font-weight: 600; font-size: 16px">Browse listings</a>
     </div>
-    <button class="nav-btn ghost" onclick="navigate('dashboard.html')" id="nav-getstarted-btn">Get started</button>
-    <button class="nav-btn ghost" onclick="openModal()" id="nav-signin-btn">Sign in</button>
-    <button class="nav-btn solid" id="nav-join-btn" onclick="navigate('join.html')">Join Baita</button>
-  </div>
-</nav>
 
-<!-- HERO -->
-<section class="hero" id="hero">
-  <div class="hero-bg-slides">
-    <div class="bg-slide on"></div>
-    <div class="bg-slide"></div>
-    <div class="bg-slide"></div>
-    <div class="bg-slide"></div>
+    <div style="display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 40px; margin-top: 56px; text-align: left">
+      <div class="phone-side" style="width: 342px; height: 732px; border-radius: 48px; background: #1C1633; padding: 10px; box-sizing: border-box; margin-top: 80px">
+        <div style="width: 322px; height: 712px; border-radius: 38px; overflow: hidden; position: relative">
+          <div style="position: absolute; top: 0; left: 0; transform: scale(0.8256); transform-origin: top left">
+            <div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFF4E8; color: #1C1633; font-family: Inter, sans-serif; padding: 20px 20px 24px; display: flex; flex-direction: column; gap: 20px">
+
+  <div style="display: flex; align-items: center; gap: 12px">
+    <a href="dashboard.html" aria-label="Back to feed" style="width: 44px; height: 44px; border-radius: 14px; border: 2px solid #1C1633; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-sizing: border-box">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1C1633" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+    </a>
+    <div style="font-size: 13px; font-weight: 600; color: #6B6480">Step 1 of 2</div>
   </div>
-  <div class="hero-geo">
-    <div class="geo-circle geo-c1"></div>
-    <div class="geo-circle geo-c2"></div>
-    <div class="geo-circle geo-c3"></div>
-    <div class="geo-line geo-l1"></div>
-    <div class="geo-line geo-l2"></div>
-  </div>
-  <div class="hero-grain"></div>
-  <div class="hero-overlay"></div>
-  <div class="hero-content">
-    <h1 class="hero-title">Your next<br>home, <em>faster.</em></h1>
-    <div class="hero-actions">
-      <button class="btn-hero primary" onclick="smoothGo('#about-section')">Discover Baita</button>
-      <button class="btn-hero outline" onclick="navigate('join.html')">Post an apartment</button>
+
+  <h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 36px; line-height: 1; letter-spacing: -0.03em">Your dream flat,<br>in 30 seconds.</h1>
+
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <div style="font-size: 14px; font-weight: 700">Neighbourhoods</div>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px">
+      <span role="presentation" style="padding: 9px 14px; border-radius: 999px; background: #FF5A1F; border: 2px solid #1C1633; font: 700 14px Inter, sans-serif; color: #1C1633; cursor: pointer">Florentin ✓</span>
+      <span role="presentation" style="padding: 9px 14px; border-radius: 999px; background: #FF5A1F; border: 2px solid #1C1633; font: 700 14px Inter, sans-serif; color: #1C1633; cursor: pointer">Lev Ha'ir ✓</span>
+      <span role="presentation" style="padding: 9px 14px; border-radius: 999px; background: #FFFFFF; border: 2px solid #D8CFC0; font: 600 14px Inter, sans-serif; color: #1C1633; cursor: pointer">Neve Tzedek</span>
+      <span role="presentation" style="padding: 9px 14px; border-radius: 999px; background: #FFFFFF; border: 2px solid #D8CFC0; font: 600 14px Inter, sans-serif; color: #1C1633; cursor: pointer">Old North</span>
+      <span role="presentation" style="padding: 9px 14px; border-radius: 999px; background: #FFFFFF; border: 2px solid #D8CFC0; font: 600 14px Inter, sans-serif; color: #1C1633; cursor: pointer">Jaffa</span>
+      <span role="presentation" style="padding: 9px 14px; border-radius: 999px; background: #FFFFFF; border: 2px solid #D8CFC0; font: 600 14px Inter, sans-serif; color: #1C1633; cursor: pointer">+ More</span>
     </div>
   </div>
-  <div class="hero-scroll" onclick="smoothGo('#about-section')">
-    <div class="scroll-track"></div>
-    <span class="scroll-lbl">Scroll</span>
-  </div>
-</section>
 
-
-<!-- ABOUT INTRO -->
-<section class="about-intro" id="about-section">
-  <div class="hero-bg"></div>
-  <div class="hero-grain"></div>
-  <div class="about-logo-wrap">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 542 568" style="width:240px;height:240px">
-      <defs><style>
-        @keyframes lp2{0%{transform:translate(-420px,180px) rotate(-55deg) scale(0.4);opacity:0}3%{opacity:1}24%{transform:translate(16px,-6px) rotate(3deg) scale(1.04);opacity:1}29%{transform:translate(-4px,3px) rotate(-1deg) scale(0.98)}33%,100%{transform:translate(0,0) rotate(0deg) scale(1);opacity:1}}
-        @keyframes rp2{0%,10%{transform:translate(400px,-200px) rotate(50deg) scale(0.4);opacity:0}13%{opacity:1}34%{transform:translate(-12px,7px) rotate(-3deg) scale(1.04);opacity:1}39%{transform:translate(3px,-2px) rotate(1deg) scale(0.98)}43%,100%{transform:translate(0,0) rotate(0deg) scale(1);opacity:1}}
-        @keyframes dp2{0%,20%{transform:translate(0,-360px) scale(0.15);opacity:0}23%{opacity:1}46%{transform:translate(0,22px) scale(1.4);opacity:1}51%{transform:translate(0,-8px) scale(0.82)}55%{transform:translate(0,5px) scale(1.1)}58%{transform:translate(0,-2px) scale(0.97)}61%,100%{transform:translate(0,0) scale(1);opacity:1}}
-        .al{fill:#6e703c;animation:lp2 3.5s cubic-bezier(0.12,0.9,0.2,1) both;animation-play-state:paused;transform-origin:175px 380px}
-        .ar{fill:#6e703c;animation:rp2 3.5s cubic-bezier(0.12,0.9,0.2,1) both;animation-play-state:paused;transform-origin:400px 360px}
-        .ad{fill:#6e703c;animation:dp2 3.5s cubic-bezier(0.22,1,0.36,1) both;animation-play-state:paused;transform-origin:271px 330px}
-        .al.run,.ar.run,.ad.run{animation-play-state:running}
-      </style></defs>
-      <path class="al" d="M116.50 481.50 c-16.70 -1.95 -30.80 -7.05 -41.35 -14.95 -5.85 -4.40 -5.85 -4.80 -0.40 -5.20 6.05 -0.45 10.40 -2.55 14.85 -7.25 3.70 -3.95 5.75 -7.30 7.60 -12.50 1.20 -3.40 2.80 -10.70 3.60 -16.35 0.20 -1.35 0.50 -46.80 0.70 -101 0.30 -86.65 0.40 -99.35 1.15 -105.50 1.90 -16.20 4.50 -25.85 9.90 -36.25 8.45 -16.55 20.05 -28 36.85 -36.40 12.40 -6.20 20.10 -8.45 38.10 -11.05 10.85 -1.55 20.55 -2.05 40.50 -2.05 19.65 0 28.40 0.55 41.25 2.45 9.30 1.40 10.95 1.80 17.95 4.10 23.20 7.70 36.55 20.85 42.05 41.55 1.50 5.70 2.70 16 2.55 22.55 -0.10 5.90 -0.50 6.45 -3.50 4.40 -5.80 -4 -14.75 -7.55 -23.30 -9.30 -13.70 -2.80 -16.25 -3 -39 -2.95 -19.70 0 -21.70 0.10 -27.55 1.10 -9.70 1.75 -15.20 3.40 -21.20 6.35 -10.50 5.20 -15.90 11.30 -19.60 22 -3.05 8.85 -2.80 1.55 -3.15 101.75 -0.35 97.95 -0.30 95.55 -2.80 108.25 -1.55 8 -5.25 17.15 -9.65 23.75 -5.60 8.50 -15.35 15.65 -26.50 19.45 -7.10 2.45 -12.15 3.15 -24.05 3.30 -6.20 0.10 -12.95 0 -15 -0.25z"/>
-      <path class="ar" d="M436.80 481.45 c-6.90 -0.75 -18.90 -2.90 -23.55 -4.25 -19.40 -5.60 -30.75 -12 -42.30 -23.75 -13.75 -14.05 -21.95 -30.65 -26.45 -53.35 -2.85 -14.50 -2.90 -16.60 -2.95 -115.75 -0.05 -62.05 -0.20 -90.20 -0.55 -90.90 -0.30 -0.55 -0.40 -1.20 -0.25 -1.45 0.40 -0.60 -0.55 -6.70 -2.10 -13.45 -1.85 -8.40 -5.15 -15.55 -9.80 -21.45 l-2.50 -3.20 1.05 -3.05 c3.35 -9.95 4.50 -24.30 2.80 -34.95 -0.40 -2.75 -0.65 -5.25 -0.55 -5.65 0.30 -0.70 1.30 -0.65 11.10 0.55 20.15 2.45 38.80 7.65 52.25 14.60 8.75 4.55 10.65 5.70 16.80 10.50 15.65 12.10 24.05 30.25 25.65 55.35 0.25 3.60 0.45 45.65 0.50 93.50 0.05 47.85 0.20 91.05 0.35 96 0.45 17.05 2.25 34.70 4.90 49.10 3.15 17.05 10.65 38.15 17.10 48.25 1.15 1.80 2 3.45 1.85 3.60 -0.45 0.45 -18.75 0.25 -23.35 -0.25z"/>
-      <path class="ad" d="M265.75 343.35 c-5.85 -1.95 -9.90 -6.05 -12.30 -12.55 -2.05 -5.65 -0.65 -13 3.60 -18.35 1.65 -2.10 6.25 -5.05 9.30 -5.95 4.25 -1.30 7.25 -1.15 11.60 0.50 5 1.95 8.80 5.20 10.85 9.35 1.35 2.70 1.45 3.30 1.45 8.65 0 5.50 -0.05 5.90 -1.60 8.80 -1.80 3.45 -5.30 6.85 -8.95 8.70 -2 1 -3.35 1.25 -7.20 1.35 -2.95 0.10 -5.50 -0.10 -6.75 -0.50z"/>
-    </svg>
-  </div>
-  <h2 class="about-tagline">Finding a home<br>should feel <em>human.</em></h2>
-  <p class="about-sub">Baita was born from a simple frustration — too many middlemen, too little trust. We built a place where landlords and seekers connect directly.</p>
-  <div style="position:absolute;bottom:40px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:1;cursor:pointer" onclick="document.getElementById('manifesto-section').scrollIntoView({behavior:'smooth'})">
-    <div style="width:0.5px;height:44px;background:rgba(255,255,255,0.15);position:relative;overflow:hidden">
-      <span style="position:absolute;top:-100%;left:0;width:100%;height:100%;background:var(--olive-light);animation:scrollPulse 2s 1s infinite"></span>
-    </div>
-    <span style="font-size:8px;letter-spacing:0.24em;text-transform:uppercase;color:rgba(255,255,255,0.25)">Scroll</span>
-  </div>
-</section>
-
-<!-- MANIFESTO -->
-<section class="manifesto" id="manifesto-section">
-  <div class="manifesto-inner">
-    <p class="section-tag-about">Our philosophy</p>
-    <h2 class="manifesto-quote">"Tel Aviv deserves a rental market<br>built on <em>transparency</em> and <em>trust</em>."</h2>
-    <p class="manifesto-body">Baita is a direct platform where landlords post their apartments and seekers find their next home — with no agents, no commissions and no hidden fees. Just people, talking to people.</p>
-  </div>
-</section>
-
-<!-- VALUES -->
-<section class="values-section">
-  <div class="values-inner">
-    <div class="values-header">
-      <p class="section-tag-about" style="color:var(--olive-light)">What we stand for</p>
-      <h2 class="values-title">Built on three principles</h2>
-    </div>
-    <div class="values-grid">
-      <div class="value-card">
-        <div class="value-num">01</div>
-        <h3 class="value-name">Post directly</h3>
-        <p class="value-desc">Landlords publish their listings on Baita in minutes. No intermediary, no commission — your apartment, your terms, your price.</p>
-      </div>
-      <div class="value-card">
-        <div class="value-num">02</div>
-        <h3 class="value-name">Connect directly</h3>
-        <p class="value-desc">Seekers message hosts directly through Baita. No agent taking a month's rent for forwarding an email. Real conversations, real decisions.</p>
-      </div>
-      <div class="value-card">
-        <div class="value-num">03</div>
-        <h3 class="value-name">Live beautifully</h3>
-        <p class="value-desc">Finding a home is stressful enough. Baita strips away the complexity and gives you a calm, refined experience you actually enjoy using.</p>
-      </div>
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <div style="font-size: 14px; font-weight: 700">Rooms</div>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: #FFFFFF; border: 2px solid #1C1633; border-radius: 16px; padding: 4px; gap: 4px">
+      <span role="presentation" style="height: 40px; border: none; border-radius: 12px; background: transparent; font: 600 15px Inter, sans-serif; color: #1C1633; cursor: pointer">1</span>
+      <span role="presentation" style="height: 40px; border: none; border-radius: 12px; background: #1C1633; font: 700 15px Inter, sans-serif; color: #FFF4E8; cursor: pointer">2</span>
+      <span role="presentation" style="height: 40px; border: none; border-radius: 12px; background: #1C1633; font: 700 15px Inter, sans-serif; color: #FFF4E8; cursor: pointer">3</span>
+      <span role="presentation" style="height: 40px; border: none; border-radius: 12px; background: transparent; font: 600 15px Inter, sans-serif; color: #1C1633; cursor: pointer">4+</span>
     </div>
   </div>
-</section>
 
-<!-- STORY -->
-<section class="story-section">
-  <div class="story-inner">
-    <div>
-      <p class="section-tag-about" style="justify-content:flex-start">Our story</p>
-      <h2 class="story-heading">Born in Tel Aviv,<br>built for Tel Aviv.</h2>
-      <div class="story-body-text">
-        <p>We spent months navigating the Tel Aviv rental market ourselves — calling agents, losing apartments to faster movers, paying fees for nothing. It was exhausting.</p>
-        <p>So we built the tool we wished existed. Baita is a direct marketplace where landlords post their apartments and seekers find their home — with messaging built in, verified profiles, and a beautiful experience on both sides.</p>
-      </div>
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; justify-content: space-between; align-items: baseline">
+      <div style="font-size: 14px; font-weight: 700">Monthly budget</div>
+      <div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 20px">₪5,000 – ₪8,000</div>
     </div>
-    <div class="story-visual">
-      <div class="story-stat"><div class="stat-num-about">0</div><div class="stat-lbl-about">Agent commissions charged</div></div>
-      <div class="story-stat"><div class="stat-num-about">100%</div><div class="stat-lbl-about">Direct landlord listings</div></div>
-      <div class="story-stat"><div class="stat-num-about">2 min</div><div class="stat-lbl-about">Average time to post a listing</div></div>
+    <div style="position: relative; height: 28px">
+      <div style="position: absolute; left: 0; right: 0; top: 11px; height: 6px; border-radius: 3px; background: #E4DACB"></div>
+      <div style="position: absolute; left: 22%; right: 30%; top: 11px; height: 6px; border-radius: 3px; background: #FF5A1F"></div>
+      <div style="position: absolute; left: calc(22% - 14px); top: 0; width: 28px; height: 28px; border-radius: 50%; background: #FFFFFF; border: 2px solid #1C1633; box-sizing: border-box"></div>
+      <div style="position: absolute; left: calc(70% - 14px); top: 0; width: 28px; height: 28px; border-radius: 50%; background: #FFFFFF; border: 2px solid #1C1633; box-sizing: border-box"></div>
     </div>
   </div>
-</section>
 
-<!-- CTA -->
-<section class="cta-about">
-  <h2 class="cta-title-about">Ready to find<br>your <em>home</em>?</h2>
-  <p class="cta-sub-about">Join seekers and landlords already using Baita — directly.</p>
-  <div class="cta-btns-about">
-    <button class="cta-btn-about white" onclick="navigate('dashboard.html')">Start searching</button>
-    <button class="cta-btn-about outline" onclick="navigate('join.html')">Create free account</button>
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <div style="font-size: 14px; font-weight: 700">Ping me on</div>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+      <span role="presentation" style="padding: 12px 6px; border-radius: 16px; background: #FFC83D; border: 2px solid #1C1633; font: 700 14px Inter, sans-serif; color: #1C1633; cursor: pointer">WhatsApp</span>
+      <span role="presentation" style="padding: 12px 6px; border-radius: 16px; background: #FFFFFF; border: 2px solid #D8CFC0; font: 600 14px Inter, sans-serif; color: #1C1633; cursor: pointer">App push</span>
+      <span role="presentation" style="padding: 12px 6px; border-radius: 16px; background: #FFFFFF; border: 2px solid #D8CFC0; font: 600 14px Inter, sans-serif; color: #1C1633; cursor: pointer">Email</span>
+    </div>
   </div>
-</section>
 
-<!-- FOOTER -->
-<footer id="site-footer">
-  <div class="footer-inner">
-    <div class="footer-top">
-      <div class="footer-brand">
-        <div class="footer-logo">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 542 568" style="width:36px;height:36px">
-  <defs>
-    <style>
-      :root { --dur: 3.5s; }
+  <div style="background: #1C1633; color: #FFF4E8; border-radius: 20px; padding: 14px 16px; font-size: 14px; line-height: 1.4">Right now, <b style="color: #FFC83D">[N] flats</b> match this alert. New ones land in your WhatsApp within minutes.</div>
 
-      @keyframes left-piece {
-        0%   { transform: translate(-420px, 180px) rotate(-55deg) scale(0.4); opacity:0; }
-        3%   { opacity:1; }
-        24%  { transform: translate(16px, -6px) rotate(3deg) scale(1.04); opacity:1; }
-        29%  { transform: translate(-4px, 3px) rotate(-1deg) scale(0.98); }
-        33%, 100% { transform: translate(0,0) rotate(0deg) scale(1); opacity:1; }
-      }
-
-      @keyframes right-piece {
-        0%,10% { transform: translate(400px, -200px) rotate(50deg) scale(0.4); opacity:0; }
-        13%    { opacity:1; }
-        34%    { transform: translate(-12px, 7px) rotate(-3deg) scale(1.04); opacity:1; }
-        39%    { transform: translate(3px, -2px) rotate(1deg) scale(0.98); }
-        43%, 100% { transform: translate(0,0) rotate(0deg) scale(1); opacity:1; }
-      }
-
-      @keyframes dot-piece {
-        0%,20% { transform: translate(0, -360px) scale(0.15); opacity:0; }
-        23%    { opacity:1; }
-        46%    { transform: translate(0, 22px) scale(1.4); opacity:1; }
-        51%    { transform: translate(0, -8px) scale(0.82); }
-        55%    { transform: translate(0, 5px) scale(1.1); }
-        58%    { transform: translate(0, -2px) scale(0.97); }
-        61%, 100% { transform: translate(0,0) scale(1); opacity:1; }
-      }
-
-      .piece-left  { fill:#6e703c; animation: left-piece  var(--dur) cubic-bezier(0.12,0.9,0.2,1) 1 forwards; transform-origin: 175px 380px; }
-      .piece-right { fill:#6e703c; animation: right-piece var(--dur) cubic-bezier(0.12,0.9,0.2,1) 1 forwards; transform-origin: 400px 360px; }
-      .piece-dot   { fill:#6e703c; animation: dot-piece   var(--dur) cubic-bezier(0.22,1,0.36,1) 1 forwards; transform-origin: 271px 330px; }
-      
-/* ── ABOUT SECTION (inline) ── */
-.about-intro{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:120px 40px 80px;text-align:center;background:#0a0a07;position:relative;overflow:hidden}
-.about-intro .hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 80%,rgba(107,117,53,0.12) 0%,transparent 60%);pointer-events:none}
-.about-intro .hero-grain{position:absolute;inset:0;opacity:0.025;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n2'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n2)'/%3E%3C/svg%3E");background-size:200px}
-.about-logo-wrap{position:relative;z-index:1;margin-bottom:48px}
-.about-tagline{font-family:'Cormorant Garamond',serif;font-size:clamp(40px,8vw,80px);font-weight:300;line-height:1.05;letter-spacing:-0.02em;color:white;position:relative;z-index:1;margin-bottom:28px}
-.about-tagline em{font-style:italic;color:#a8c060}
-.about-sub{font-size:clamp(14px,2vw,17px);color:rgba(255,255,255,0.4);line-height:1.9;max-width:560px;position:relative;z-index:1;margin:0 auto}
-.manifesto{background:var(--cream);padding:120px 40px;text-align:center}
-.manifesto-inner{max-width:720px;margin:0 auto}
-.section-tag-about{font-size:9px;letter-spacing:0.32em;text-transform:uppercase;color:var(--olive);margin-bottom:20px;display:flex;align-items:center;justify-content:center;gap:12px}
-.section-tag-about::before,.section-tag-about::after{content:'';display:block;width:20px;height:0.5px;background:var(--olive)}
-.manifesto-quote{font-family:'Cormorant Garamond',serif;font-size:clamp(28px,5vw,52px);font-weight:300;line-height:1.15;color:var(--text);margin-bottom:40px}
-.manifesto-quote em{font-style:italic;color:var(--olive)}
-.manifesto-body{font-size:15px;color:var(--text-muted);line-height:2;max-width:580px;margin:0 auto}
-.values-section{background:#0e0e0a;padding:100px 40px}
-.values-inner{max-width:1000px;margin:0 auto}
-.values-header{text-align:center;margin-bottom:64px}
-.values-title{font-family:'Cormorant Garamond',serif;font-size:clamp(32px,5vw,52px);font-weight:300;color:white;margin-bottom:12px}
-.values-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(255,255,255,0.04)}
-.value-card{padding:40px 36px;background:#0e0e0a;transition:background .2s}
-.value-card:hover{background:#111108}
-.value-num{font-family:'Jost',sans-serif;font-size:52px;font-weight:200;color:var(--olive-light);line-height:1;margin-bottom:16px;letter-spacing:-0.02em}
-.value-name{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:300;color:white;margin-bottom:12px}
-.value-desc{font-size:13px;color:rgba(255,255,255,0.3);line-height:1.85}
-.story-section{background:var(--cream);padding:120px 40px}
-.story-inner{max-width:800px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
-.story-heading{font-family:'Cormorant Garamond',serif;font-size:clamp(32px,5vw,48px);font-weight:300;line-height:1.1;color:var(--text);margin-bottom:24px}
-.story-body-text{font-size:14px;color:var(--text-muted);line-height:2}
-.story-body-text p{margin-bottom:16px}
-.story-visual{display:flex;flex-direction:column;gap:16px}
-.story-stat{background:white;border:0.5px solid var(--cream3);padding:24px 28px}
-.stat-num-about{font-family:'Cormorant Garamond',serif;font-size:44px;font-weight:300;color:var(--olive);line-height:1;margin-bottom:6px}
-.stat-lbl-about{font-size:9px;letter-spacing:0.22em;text-transform:uppercase;color:var(--text-muted)}
-.cta-about{background:var(--olive);padding:100px 40px;text-align:center}
-.cta-title-about{font-family:'Cormorant Garamond',serif;font-size:clamp(36px,6vw,64px);font-weight:300;color:white;line-height:1.1;margin-bottom:16px}
-.cta-title-about em{font-style:italic}
-.cta-sub-about{font-size:14px;color:rgba(255,255,255,0.65);margin-bottom:40px;line-height:1.8}
-.cta-btns-about{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-.cta-btn-about{font-family:'Jost',sans-serif;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;padding:16px 36px;cursor:pointer;transition:all .25s;text-decoration:none;display:inline-block;border-radius:40px;border:none}
-.cta-btn-about.white{background:white;color:var(--olive)}
-.cta-btn-about.white:hover{background:var(--cream);transform:translateY(-2px)}
-.cta-btn-about.outline{background:transparent;border:0.5px solid rgba(255,255,255,0.4);color:white}
-.cta-btn-about.outline:hover{border-color:white;transform:translateY(-2px)}
-@media(max-width:768px){
-  .values-grid{grid-template-columns:1fr}
-  .story-inner{grid-template-columns:1fr;gap:40px}
-  .cta-btns-about{flex-direction:column;align-items:center}
-  .about-intro{padding:80px 24px}
-}
-</style>
-  </defs>
-
-  <path class="piece-left" d="M116.50 481.50 c-16.70 -1.95 -30.80 -7.05 -41.35 -14.95 -5.85 -4.40 -5.85 -4.80 -0.40 -5.20 6.05 -0.45 10.40 -2.55 14.85 -7.25 3.70 -3.95 5.75 -7.30 7.60 -12.50 1.20 -3.40 2.80 -10.70 3.60 -16.35 0.20 -1.35 0.50 -46.80 0.70 -101 0.30 -86.65 0.40 -99.35 1.15 -105.50 1.90 -16.20 4.50 -25.85 9.90 -36.25 8.45 -16.55 20.05 -28 36.85 -36.40 12.40 -6.20 20.10 -8.45 38.10 -11.05 10.85 -1.55 20.55 -2.05 40.50 -2.05 19.65 0 28.40 0.55 41.25 2.45 9.30 1.40 10.95 1.80 17.95 4.10 23.20 7.70 36.55 20.85 42.05 41.55 1.50 5.70 2.70 16 2.55 22.55 -0.10 5.90 -0.50 6.45 -3.50 4.40 -5.80 -4 -14.75 -7.55 -23.30 -9.30 -13.70 -2.80 -16.25 -3 -39 -2.95 -19.70 0 -21.70 0.10 -27.55 1.10 -9.70 1.75 -15.20 3.40 -21.20 6.35 -10.50 5.20 -15.90 11.30 -19.60 22 -3.05 8.85 -2.80 1.55 -3.15 101.75 -0.35 97.95 -0.30 95.55 -2.80 108.25 -1.55 8 -5.25 17.15 -9.65 23.75 -5.60 8.50 -15.35 15.65 -26.50 19.45 -7.10 2.45 -12.15 3.15 -24.05 3.30 -6.20 0.10 -12.95 0 -15 -0.25z"/>
-
-  <path class="piece-right" d="M436.80 481.45 c-6.90 -0.75 -18.90 -2.90 -23.55 -4.25 -19.40 -5.60 -30.75 -12 -42.30 -23.75 -13.75 -14.05 -21.95 -30.65 -26.45 -53.35 -2.85 -14.50 -2.90 -16.60 -2.95 -115.75 -0.05 -62.05 -0.20 -90.20 -0.55 -90.90 -0.30 -0.55 -0.40 -1.20 -0.25 -1.45 0.40 -0.60 -0.55 -6.70 -2.10 -13.45 -1.85 -8.40 -5.15 -15.55 -9.80 -21.45 l-2.50 -3.20 1.05 -3.05 c3.35 -9.95 4.50 -24.30 2.80 -34.95 -0.40 -2.75 -0.65 -5.25 -0.55 -5.65 0.30 -0.70 1.30 -0.65 11.10 0.55 20.15 2.45 38.80 7.65 52.25 14.60 8.75 4.55 10.65 5.70 16.80 10.50 15.65 12.10 24.05 30.25 25.65 55.35 0.25 3.60 0.45 45.65 0.50 93.50 0.05 47.85 0.20 91.05 0.35 96 0.45 17.05 2.25 34.70 4.90 49.10 3.15 17.05 10.65 38.15 17.10 48.25 1.15 1.80 2 3.45 1.85 3.60 -0.45 0.45 -18.75 0.25 -23.35 -0.25z"/>
-
-  <path class="piece-dot" d="M265.75 343.35 c-5.85 -1.95 -9.90 -6.05 -12.30 -12.55 -2.05 -5.65 -0.65 -13 3.60 -18.35 1.65 -2.10 6.25 -5.05 9.30 -5.95 4.25 -1.30 7.25 -1.15 11.60 0.50 5 1.95 8.80 5.20 10.85 9.35 1.35 2.70 1.45 3.30 1.45 8.65 0 5.50 -0.05 5.90 -1.60 8.80 -1.80 3.45 -5.30 6.85 -8.95 8.70 -2 1 -3.35 1.25 -7.20 1.35 -2.95 0.10 -5.50 -0.10 -6.75 -0.50z"/>
-</svg>
-          <span>baita</span>
+  <div style="margin-top: auto">
+    <a href="dashboard.html" style="display: block; text-align: center; text-decoration: none; padding: 16px; border-radius: 999px; background: #FF5A1F; color: #1C1633; font-weight: 800; font-size: 17px; border: 2px solid #1C1633; box-shadow: 4px 4px 0 #1C1633">Start my alert</a>
+  </div>
+</div>
+          </div>
         </div>
-        <p class="footer-tagline">Your next home, faster.</p>
-        <p class="footer-sub"></p>
       </div>
-      <div class="footer-links">
-        <div class="footer-col">
-          <p class="footer-col-title">Platform</p>
-          <a onclick="smoothGo('#search-section')">Search listings</a>
-          <a onclick="smoothGo('#listings-wrap')">Map view</a>
-          <a onclick="navigate('join.html')">Post a listing</a>
-          <a onclick="navigate('join.html')">Join Baita</a>
-          <a onclick="navigate('dashboard.html')">My profile</a>
+      <div class="phone-main" style="width: 410px; height: 864px; border-radius: 56px; background: #1C1633; padding: 10px; box-sizing: border-box">
+        <div style="width: 390px; height: 844px; border-radius: 46px; overflow: hidden">
+          <div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFF4E8; color: #1C1633; font-family: Inter, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+
+  <div style="padding: 24px 20px 12px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <div style="display: flex; align-items: center; gap: 8px"><span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 30px; letter-spacing: -0.04em">baita<span style="color: #FF5A1F">.</span></span></div>
+      <span role="presentation" aria-label="Notifications, 3 new" style="position: relative; width: 44px; height: 44px; border-radius: 14px; border: 2px solid #1C1633; background: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1C1633" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+        <span style="position: absolute; top: -8px; right: -8px; min-width: 22px; height: 22px; border-radius: 11px; background: #FF5A1F; border: 2px solid #1C1633; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; box-sizing: border-box">3</span>
+      </span>
+    </div>
+
+    <div style="background: #1C1633; color: #FFF4E8; border-radius: 20px; padding: 14px 16px; display: flex; align-items: center; gap: 12px">
+      <div style="flex: 1; min-width: 0">
+        <div style="font-size: 12px; color: #FFC83D; font-weight: 600">My alert · live</div>
+        <div style="font-size: 14px; font-weight: 600; margin-top: 2px">Florentin, Lev Ha'ir · 2–3 rooms · ≤ ₪8,000</div>
+      </div>
+      <a href="join.html" style="text-decoration: none; color: #1C1633; background: #FFC83D; border-radius: 999px; padding: 8px 12px; font-size: 13px; font-weight: 700">Edit</a>
+    </div>
+
+    <div style="display: flex; gap: 8px; overflow: hidden">
+      <span style="padding: 8px 12px; border-radius: 999px; background: #FF5A1F; border: 2px solid #1C1633; font-size: 13px; font-weight: 700; white-space: nowrap">New today · 14</span>
+      <span style="padding: 8px 12px; border-radius: 999px; background: #EDE6DA; font-size: 13px; font-weight: 600; white-space: nowrap">Price drops</span>
+      <span style="padding: 8px 12px; border-radius: 999px; background: #EDE6DA; font-size: 13px; font-weight: 600; white-space: nowrap">No agency fee</span>
+    </div>
+  </div>
+
+  <div style="flex: 1; min-height: 0; padding: 4px 20px 0; display: flex; flex-direction: column; gap: 16px; overflow: hidden">
+
+    <div style="background: #FFFFFF; border: 2px solid #1C1633; border-radius: 24px; box-shadow: 4px 4px 0 #1C1633; overflow: hidden">
+      <div style="height: 150px; background: #FFC83D; position: relative; display: flex; align-items: center; justify-content: center">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#1C1633" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"></rect><circle cx="9" cy="10" r="2"></circle><path d="m21 16-5-5-9 9"></path></svg>
+        <span style="position: absolute; top: 12px; left: 12px; padding: 6px 10px; border-radius: 999px; background: #FF5A1F; border: 2px solid #1C1633; font-size: 12px; font-weight: 800; transform: rotate(-4deg)">NEW · 4 min</span>
+        <span role="presentation" aria-label="Save listing" style="position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; border-radius: 50%; border: 2px solid #1C1633; background: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1C1633" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"></path></svg>
+        </span>
+      </div>
+      <div style="padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px">
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px">
+          <div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 26px; letter-spacing: -0.02em">₪7,400</div>
+          <span style="padding: 4px 10px; border-radius: 999px; background: #EDE6DA; font-size: 12px; font-weight: 600">Yad2</span>
         </div>
-        <div class="footer-col">
-          <p class="footer-col-title">Neighborhoods</p>
-          <a>Neve Tzedek</a>
-          <a>Florentin</a>
-          <a>Rothschild</a>
-          <a>Gordon</a>
-          <a>Jaffa</a>
-          <a>Lev Tel Aviv</a>
+        <div style="font-size: 15px; font-weight: 600">3 rooms · 72 m² · 2nd floor</div>
+        <div style="font-size: 14px; color: #4A4360">Florentin · balcony, pets OK</div>
+      </div>
+    </div>
+
+    <div style="background: #FFFFFF; border: 2px solid #1C1633; border-radius: 24px; box-shadow: 4px 4px 0 #1C1633; overflow: hidden">
+      <div style="height: 150px; background: #FFB59A; position: relative; display: flex; align-items: center; justify-content: center">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#1C1633" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"></rect><circle cx="9" cy="10" r="2"></circle><path d="m21 16-5-5-9 9"></path></svg>
+        <span style="position: absolute; top: 12px; left: 12px; padding: 6px 10px; border-radius: 999px; background: #1C1633; color: #FFF4E8; font-size: 12px; font-weight: 800; transform: rotate(-4deg)">−₪300 price drop</span>
+      </div>
+      <div style="padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px">
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px">
+          <div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 26px; letter-spacing: -0.02em">₪6,900</div>
+          <span style="padding: 4px 10px; border-radius: 999px; background: #EDE6DA; font-size: 12px; font-weight: 600">Facebook</span>
         </div>
-        <div class="footer-col">
-          <p class="footer-col-title">Company</p>
-          <a>About Baita</a>
-          <a>How it works</a>
-          <a>For landlords</a>
-          <a>For agents</a>
-          <a>Blog</a>
-        </div>
-        <div class="footer-col">
-          <p class="footer-col-title">Support</p>
-          <a href="mailto:hello@baitaa.com">Contact us</a>
-          <a>FAQ</a>
-          <a>Privacy policy</a>
-          <a>Terms of service</a>
-          <a>Safety tips</a>
+        <div style="font-size: 15px; font-weight: 600">2 rooms · 55 m² · 4th floor, lift</div>
+        <div style="font-size: 14px; color: #4A4360">Lev Ha'ir · renovated, no agency fee</div>
+      </div>
+    </div>
+  </div>
+
+  <nav aria-label="Main" style="background: #FFFFFF; border-top: 2px solid #1C1633; padding: 8px 12px 20px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))">
+    <a href="#" style="text-decoration: none; color: #1C1633; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; padding: 6px 0">
+      <span style="width: 48px; height: 30px; border-radius: 999px; background: #FF5A1F; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1C1633" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"></path><path d="M5.5 10v9.5h13V10"></path></svg></span>Feed</a>
+    <a href="join.html" style="text-decoration: none; color: #4A4360; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; padding: 6px 0">
+      <span style="height: 30px; display: flex; align-items: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg></span>Alerts</a>
+    <a href="#" style="text-decoration: none; color: #4A4360; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; padding: 6px 0">
+      <span style="height: 30px; display: flex; align-items: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"></path></svg></span>Saved</a>
+    <a href="#" style="text-decoration: none; color: #4A4360; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; padding: 6px 0">
+      <span style="height: 30px; display: flex; align-items: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></span>Messages</a>
+  </nav>
+</div>
         </div>
       </div>
     </div>
-    <div class="footer-bottom">
-      <p class="footer-copy">&copy; 2026 Baita &middot; Tel Aviv</p>
-      <div class="footer-langs">
-        <span onclick="setLang('en')">English</span>
-        <span>&middot;</span>
-        <span onclick="setLang('he')">&#x05E2;&#x05D1;&#x05E8;&#x05D9;&#x05EA;</span>
+  </section>
+
+  <section id="features" style="border-top: 1px solid #EDE6DA">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 96px 24px; display: flex; flex-wrap: wrap; gap: 48px">
+      <div style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 12px">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FF5A1F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
+        <h2 style="margin: 0; font-size: 20px; font-weight: 700">Every source</h2>
+        <p style="margin: 0; font-size: 16px; line-height: 1.55; color: #4A4360">All the Tel Aviv listing sites and groups, duplicates removed.</p>
       </div>
-      <div class="footer-sources">
-        <span>Sources:</span>
-        <span>Yad2</span>
-        <span>Madlan</span>
-        <span>Homeless</span>
-        <span>Komo</span>
+      <div style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 12px">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FF5A1F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+        <h2 style="margin: 0; font-size: 20px; font-weight: 700">Instant alerts</h2>
+        <p style="margin: 0; font-size: 16px; line-height: 1.55; color: #4A4360">On WhatsApp or in the app, minutes after a flat goes online.</p>
+      </div>
+      <div style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 12px">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FF5A1F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+        <h2 style="margin: 0; font-size: 20px; font-weight: 700">Only Tel Aviv</h2>
+        <p style="margin: 0; font-size: 16px; line-height: 1.55; color: #4A4360">Florentin to the Old North, Jaffa to Neve Tzedek. In English or Hebrew.</p>
       </div>
     </div>
-  </div>
-</footer>
+  </section>
 
+  <section id="pros" style="max-width: 1200px; margin: 0 auto; padding: 0 24px 96px">
+    <div style="background: #FFF4E8; border-radius: 32px; padding: clamp(28px, 5vw, 56px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 28px">
+      <div style="flex: 1 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+        <h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(30px, 4vw, 44px); letter-spacing: -0.035em; line-height: 1">Agents and owners</h2>
+        <p style="margin: 0; font-size: 18px; line-height: 1.5; color: #4A4360">List for free. Reach the people whose alert matches your flat.</p>
+      </div>
+      <a href="join.html" style="text-decoration: none; padding: 16px 24px; border-radius: 16px; background: #FF5A1F; color: #1C1633; font-weight: 700; font-size: 16px">Post a flat →</a>
+    </div>
+  </section>
+
+  <footer style="border-top: 1px solid #EDE6DA">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 28px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; font-size: 14px; color: #4A4360">
+      <div style="display: flex; align-items: center; gap: 10px"><div style="width: 28px; height: 28px; border-radius: 7px; background: #FF5A1F; display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 542 568" width="18" height="18" aria-hidden="true"><path fill="#1C1633" d="M116.50 481.50 c-16.70 -1.95 -30.80 -7.05 -41.35 -14.95 -5.85 -4.40 -5.85 -4.80 -0.40 -5.20 6.05 -0.45 10.40 -2.55 14.85 -7.25 3.70 -3.95 5.75 -7.30 7.60 -12.50 1.20 -3.40 2.80 -10.70 3.60 -16.35 0.20 -1.35 0.50 -46.80 0.70 -101 0.30 -86.65 0.40 -99.35 1.15 -105.50 1.90 -16.20 4.50 -25.85 9.90 -36.25 8.45 -16.55 20.05 -28 36.85 -36.40 12.40 -6.20 20.10 -8.45 38.10 -11.05 10.85 -1.55 20.55 -2.05 40.50 -2.05 19.65 0 28.40 0.55 41.25 2.45 9.30 1.40 10.95 1.80 17.95 4.10 23.20 7.70 36.55 20.85 42.05 41.55 1.50 5.70 2.70 16 2.55 22.55 -0.10 5.90 -0.50 6.45 -3.50 4.40 -5.80 -4 -14.75 -7.55 -23.30 -9.30 -13.70 -2.80 -16.25 -3 -39 -2.95 -19.70 0 -21.70 0.10 -27.55 1.10 -9.70 1.75 -15.20 3.40 -21.20 6.35 -10.50 5.20 -15.90 11.30 -19.60 22 -3.05 8.85 -2.80 1.55 -3.15 101.75 -0.35 97.95 -0.30 95.55 -2.80 108.25 -1.55 8 -5.25 17.15 -9.65 23.75 -5.60 8.50 -15.35 15.65 -26.50 19.45 -7.10 2.45 -12.15 3.15 -24.05 3.30 -6.20 0.10 -12.95 0 -15 -0.25z"/><path fill="#1C1633" d="M436.80 481.45 c-6.90 -0.75 -18.90 -2.90 -23.55 -4.25 -19.40 -5.60 -30.75 -12 -42.30 -23.75 -13.75 -14.05 -21.95 -30.65 -26.45 -53.35 -2.85 -14.50 -2.90 -16.60 -2.95 -115.75 -0.05 -62.05 -0.20 -90.20 -0.55 -90.90 -0.30 -0.55 -0.40 -1.20 -0.25 -1.45 0.40 -0.60 -0.55 -6.70 -2.10 -13.45 -1.85 -8.40 -5.15 -15.55 -9.80 -21.45 l-2.50 -3.20 1.05 -3.05 c3.35 -9.95 4.50 -24.30 2.80 -34.95 -0.40 -2.75 -0.65 -5.25 -0.55 -5.65 0.30 -0.70 1.30 -0.65 11.10 0.55 20.15 2.45 38.80 7.65 52.25 14.60 8.75 4.55 10.65 5.70 16.80 10.50 15.65 12.10 24.05 30.25 25.65 55.35 0.25 3.60 0.45 45.65 0.50 93.50 0.05 47.85 0.20 91.05 0.35 96 0.45 17.05 2.25 34.70 4.90 49.10 3.15 17.05 10.65 38.15 17.10 48.25 1.15 1.80 2 3.45 1.85 3.60 -0.45 0.45 -18.75 0.25 -23.35 -0.25z"/><path fill="#1C1633" d="M265.75 343.35 c-5.85 -1.95 -9.90 -6.05 -12.30 -12.55 -2.05 -5.65 -0.65 -13 3.60 -18.35 1.65 -2.10 6.25 -5.05 9.30 -5.95 4.25 -1.30 7.25 -1.15 11.60 0.50 5 1.95 8.80 5.20 10.85 9.35 1.35 2.70 1.45 3.30 1.45 8.65 0 5.50 -0.05 5.90 -1.60 8.80 -1.80 3.45 -5.30 6.85 -8.95 8.70 -2 1 -3.35 1.25 -7.20 1.35 -2.95 0.10 -5.50 -0.10 -6.75 -0.50z"/></svg></div>© 2026 Baita · Made in Tel Aviv</div>
+      <div style="display: flex; gap: 20px"><a href="about.html" style="text-decoration: none">About</a><a href="mailto:hello@baitaa.com" style="text-decoration: none">Contact</a></div>
+    </div>
+  </footer>
+</div>
 <script>
-var API = 'https://baita.onrender.com';
-var token = localStorage.getItem('baita_token');
-
-function navigate(url) {
-  document.body.classList.add('fade-out');
-  setTimeout(function() { window.location.href = url; }, 320);
-}
-function smoothGo(sel) {
-  var el = document.querySelector(sel);
-  if (el) el.scrollIntoView({behavior:'smooth'});
-}
-function setLang(l) {
-  document.querySelectorAll('.lang-btn').forEach(function(b,i) {
-    b.classList.toggle('on',(i===0&&l==='en')||(i===1&&l==='he'));
-  });
+var lang = 'en';
+function toggleLang() {
+  lang = lang === 'en' ? 'he' : 'en';
   var root = document.getElementById('html-root');
-  if (root) { root.setAttribute('dir', l==='he'?'rtl':'ltr'); root.setAttribute('lang', l); }
+  root.setAttribute('lang', lang);
+  root.setAttribute('dir', lang === 'he' ? 'rtl' : 'ltr');
+  document.getElementById('lang-link').textContent = lang === 'he' ? 'English' : 'עברית';
 }
-
-// Carousel
-var slideIdx = 0;
-var slideLocations = ['Gordon Beach · Tel Aviv','Rothschild Boulevard','Neve Tzedek','Old Jaffa'];
-var carouselTimer;
-function goSlide(n) {
-  var slides = document.querySelectorAll('.bg-slide');
-  var dots = document.querySelectorAll('.slide-dot');
-  if (!slides.length) return;
-  slides[slideIdx].classList.remove('on');
-  if (dots[slideIdx]) dots[slideIdx].classList.remove('on');
-  slideIdx = (n + slides.length) % slides.length;
-  slides[slideIdx].classList.add('on');
-  if (dots[slideIdx]) dots[slideIdx].classList.add('on');
-  var loc = document.getElementById('slide-loc');
-  if (loc) loc.textContent = slideLocations[slideIdx];
-  clearInterval(carouselTimer);
-  carouselTimer = setInterval(function() { goSlide(slideIdx + 1); }, 6000);
-}
-carouselTimer = setInterval(function() { goSlide(slideIdx + 1); }, 6000);
-
-// Nav: show user name if logged in
-if (token) {
-  fetch(API + '/users/me', {headers: {'Authorization': 'Bearer ' + token}})
-    .then(function(r) { return r.json(); })
-    .then(function(d) {
-      if (d.user) {
-        var signinBtn = document.getElementById('nav-signin-btn');
-        var joinBtn = document.getElementById('nav-join-btn');
-        if (signinBtn) signinBtn.style.display = 'none';
-        if (joinBtn) {
-          joinBtn.textContent = d.user.full_name.split(' ')[0];
-          joinBtn.style.background = 'transparent';
-          joinBtn.style.border = '0.5px solid rgba(255,255,255,0.3)';
-          joinBtn.style.color = 'rgba(255,255,255,0.8)';
-          joinBtn.onclick = function() { navigate('dashboard.html'); };
-        }
-      }
-    }).catch(function(){});
-}
-
-// Animate about logo when scrolled into view
-var aboutLogoObserver = new IntersectionObserver(function(entries) {
-  entries.forEach(function(e) {
-    if (e.isIntersecting) {
-      e.target.querySelectorAll('.al,.ar,.ad').forEach(function(el) { el.classList.add('run'); });
-      aboutLogoObserver.unobserve(e.target);
-    }
-  });
-}, {threshold: 0.3});
-var aboutSection = document.getElementById('about-section');
-if (aboutSection) aboutLogoObserver.observe(aboutSection);
-
-// Animate sections on scroll
-var observer = new IntersectionObserver(function(entries) {
-  entries.forEach(function(e) {
-    if (e.isIntersecting) { e.target.style.opacity='1'; e.target.style.transform='translateY(0)'; }
-  });
-}, {threshold: 0.15});
-document.querySelectorAll('.value-card,.story-stat,.manifesto-quote,.manifesto-body').forEach(function(el) {
-  el.style.opacity='0'; el.style.transform='translateY(24px)';
-  el.style.transition='opacity 0.7s ease, transform 0.7s ease';
-  observer.observe(el);
-});
-
-// Scroll nav effect
-window.addEventListener('scroll', function() {
-  var nav = document.getElementById('nav');
-  if (!nav) return;
-  if (window.scrollY > 60) { nav.classList.add('scrolled'); nav.classList.remove('dark'); }
-  else { nav.classList.remove('scrolled'); nav.classList.add('dark'); }
-});
 </script>
 </body>
 </html>
