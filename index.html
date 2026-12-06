@@ -27,6 +27,8 @@
 }
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto !important}
 body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 img,svg{display:block}
 a{color:inherit}
@@ -65,7 +67,7 @@ button,input,select{font:inherit;color:inherit}
 
 /* ── NAV ── */
 .nav{position:fixed;top:0;left:0;right:0;z-index:50;transition:background .3s,box-shadow .3s}
-.nav.solid{background:rgba(255,244,232,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 1px 0 var(--line)}
+.nav.solid{background:rgba(255,244,232,.97);box-shadow:0 1px 0 var(--line)}
 .nav-in{display:flex;align-items:center;justify-content:space-between;gap:16px;height:76px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
 .brand-word{font-family:var(--display);font-weight:800;font-size:30px;letter-spacing:-.055em;line-height:1}
@@ -112,7 +114,7 @@ button,input,select{font:inherit;color:inherit}
 .wl.dark input::placeholder{color:#A69FBF}
 
 /* stage: sunset + phone + toasts */
-.stage{position:relative;height:clamp(560px,62vw,760px);margin-top:64px}
+.stage{contain:layout paint;position:relative;height:clamp(560px,62vw,760px);margin-top:64px}
 .sun{position:absolute;left:50%;bottom:-38%;width:min(1100px,130vw);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;
   background:radial-gradient(circle at 50% 40%,#FF7A3D 0%,var(--tang) 55%,var(--tang-deep) 100%);
   -webkit-mask:linear-gradient(#000 0 38%,transparent 38% 41%,#000 41% 47%,transparent 47% 51%,#000 51% 56%,transparent 56% 61%,#000 61% 65%,transparent 65% 71%,#000 71% 74%,transparent 74%);
@@ -122,7 +124,7 @@ button,input,select{font:inherit;color:inherit}
 .phone-notch{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:96px;height:28px;border-radius:20px;background:var(--ink);z-index:5}
 .stage .phone{position:absolute;left:50%;top:0;transform:translateX(-50%);animation:phoneIn 1.3s var(--ease) 1.9s both}
 @keyframes phoneIn{from{transform:translate(-50%,140px);opacity:0}}
-.toast{position:absolute;z-index:3;display:flex;gap:12px;align-items:center;padding:14px 18px 14px 14px;border-radius:22px;background:var(--white);box-shadow:0 24px 50px -20px rgba(28,22,51,.35);width:300px;animation:float 6s ease-in-out infinite}
+.toast{position:absolute;z-index:3;display:flex;gap:12px;align-items:center;padding:14px 18px 14px 14px;border-radius:22px;background:var(--white);box-shadow:0 24px 50px -20px rgba(28,22,51,.35);width:300px;animation:float 6s ease-in-out infinite;will-change:transform}
 .toast .ic{width:44px;height:44px;flex-shrink:0;border-radius:12px;background:var(--tang);display:flex;align-items:center;justify-content:center}
 .toast small{display:block;font-size:12px;color:var(--muted)}
 .toast strong{display:block;font-size:15px;line-height:1.3}
@@ -159,7 +161,7 @@ button,input,select{font:inherit;color:inherit}
 
 /* ── MARQUEE ── */
 .marquee{background:var(--ink);color:var(--cream);overflow:hidden;padding:22px 0;position:relative;z-index:2}
-.marquee-track{display:flex;width:max-content;animation:marq 38s linear infinite}
+.marquee-track{display:flex;width:max-content;animation:marq 38s linear infinite;will-change:transform}
 .marquee span{font-family:var(--display);font-weight:600;font-size:clamp(22px,2.4vw,32px);letter-spacing:-.02em;padding:0 28px;white-space:nowrap;display:flex;align-items:center;gap:56px}
 .marquee span::after{content:'';width:10px;height:10px;border-radius:50%;background:var(--tang)}
 @keyframes marq{to{transform:translateX(-50%)}}
@@ -213,7 +215,7 @@ button,input,select{font:inherit;color:inherit}
 .lock{position:absolute;inset:0;padding:70px 14px 0;background:linear-gradient(170deg,#2A2346,#1C1633 60%);color:var(--cream);display:flex;flex-direction:column;gap:10px}
 .lock .time{font-family:var(--display);font-weight:600;font-size:76px;letter-spacing:-.04em;text-align:center;line-height:1}
 .lock .date{text-align:center;font-weight:500;margin-bottom:22px;color:#CFC8E6}
-.notif{display:flex;gap:10px;padding:12px;border-radius:20px;background:rgba(255,255,255,.12);backdrop-filter:blur(8px)}
+.notif{display:flex;gap:10px;padding:12px;border-radius:20px;background:#3A3358}
 .notif .ic{width:38px;height:38px;flex-shrink:0;border-radius:10px;background:var(--tang);display:flex;align-items:center;justify-content:center}
 .notif small{display:flex;justify-content:space-between;color:#CFC8E6;font-size:11px}
 .notif strong{display:block;font-size:13px;margin-top:2px}
@@ -602,7 +604,14 @@ html[lang=he] .btn:hover .arr{transform:scaleX(-1) translateX(4px)}
   document.querySelectorAll('[data-i18n]').forEach(function (el) { EN[el.getAttribute('data-i18n')] = el.innerHTML; });
   document.querySelectorAll('[data-i18n-ph]').forEach(function (el) { EN_PH[el.getAttribute('data-i18n-ph')] = el.getAttribute('placeholder'); });
   var lang = 'en';
-  try { if (localStorage.getItem('baita_lang') === 'he') lang = 'he'; } catch (e) {}
+  // Saved choice first; otherwise Hebrew automatically when the phone or browser is set to Hebrew
+  var saved = null;
+  try { saved = localStorage.getItem('baita_lang'); } catch (e) {}
+  if (saved === 'he' || saved === 'en') { lang = saved; }
+  else {
+    var langs = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || ''];
+    if (/^(he|iw)\b/i.test(langs[0] || '')) lang = 'he';
+  }
 
   /* ── Split helpers ── */
   function splitWords(el) {
@@ -650,7 +659,7 @@ html[lang=he] .btn:hover .arr{transform:scaleX(-1) translateX(4px)}
     });
     document.getElementById('lang-btn').textContent = l === 'he' ? 'English' : 'עברית';
     if (!reduce) document.querySelectorAll('[data-split]').forEach(splitChars);
-    var words = document.querySelector('[data-words]'); if (words) { splitWords(words); lightWords(); }
+    var words = document.querySelector('[data-words]'); if (words) { splitWords(words); wordList = []; lastLit = -1; lightWords(); }
     showCount();
     try { localStorage.setItem('baita_lang', l); } catch (e) {}
   }
@@ -659,7 +668,7 @@ html[lang=he] .btn:hover .arr{transform:scaleX(-1) translateX(4px)}
   /* ── Nav background once you scroll ── */
   var nav = document.getElementById('nav');
   function onScrollNav() { nav.classList.toggle('solid', window.scrollY > 30); }
-  window.addEventListener('scroll', onScrollNav, { passive: true }); onScrollNav();
+  onScrollNav();
 
   /* ── Reveal on scroll ── */
   var io = new IntersectionObserver(function (es) {
@@ -668,15 +677,22 @@ html[lang=he] .btn:hover .arr{transform:scaleX(-1) translateX(4px)}
   document.querySelectorAll('.rv').forEach(function (el) { io.observe(el); });
 
   /* ── Manifesto words light up as you scroll ── */
+  var wordList = [];
   function lightWords() {
     var words = document.querySelector('[data-words]'); if (!words) return;
-    var ws = words.querySelectorAll('.w');
+    if (!wordList.length || !wordList[0].isConnected) wordList = Array.prototype.slice.call(words.querySelectorAll('.w'));
+    var ws = wordList;
     var r = words.getBoundingClientRect(), vh = window.innerHeight;
     var p = Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (r.height + vh * 0.35)));
     var n = Math.round(p * ws.length);
+    if (n === lastLit) return; lastLit = n;
     ws.forEach(function (w, i) { w.classList.toggle('on', i < n); });
   }
-  window.addEventListener('scroll', lightWords, { passive: true });
+  var lastLit = -1, ticking = false;
+  window.addEventListener('scroll', function () {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(function () { ticking = false; onScrollNav(); lightWords(); });
+  }, { passive: true });
 
   /* ── How it works: phone screen follows the step in view ── */
   var steps = document.querySelectorAll('.step'), screens = document.querySelectorAll('.screen');
@@ -705,7 +721,8 @@ html[lang=he] .btn:hover .arr{transform:scaleX(-1) translateX(4px)}
   /* ── Smooth scrolling (desktop) ── */
   window.addEventListener('load', function () {
     if (reduce || !finePointer || typeof Lenis === 'undefined') return;
-    var lenis = new Lenis({ duration: 1.15, smoothWheel: true });
+    var lenis = new Lenis({ lerp: 0.12, smoothWheel: true, wheelMultiplier: 1 });
+    lenis.on('scroll', function () { onScrollNav(); lightWords(); });
     function raf(t) { lenis.raf(t); requestAnimationFrame(raf); }
     requestAnimationFrame(raf);
     document.querySelectorAll('a[href^="#"]').forEach(function (a) {
