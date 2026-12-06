@@ -649,35 +649,36 @@ def unsave_listing(listing_id: str, authorization: Optional[str] = Header(None))
 
 @app.on_event("startup")
 async def upgrade_accounts():
+    steps = [
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS bio TEXT",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS budget_min INTEGER",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS budget_max INTEGER",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS rooms TEXT",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS move_in DATE",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS lang TEXT",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMP",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS session_expires_at TIMESTAMP",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url TEXT",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS session_token TEXT",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS created_at TIMESTAMP DEFAULT NOW()",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP DEFAULT NOW()",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS age INTEGER",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS whatsapp TEXT",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS neighborhoods TEXT",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS role TEXT",
+        """CREATE TABLE IF NOT EXISTS waitlist (email TEXT PRIMARY KEY, role TEXT DEFAULT 'seeker',
+            neighborhood TEXT, lang TEXT, created_at TIMESTAMP DEFAULT NOW())""",
+        """CREATE TABLE IF NOT EXISTS password_resets (token_hash TEXT PRIMARY KEY, user_id TEXT,
+            expires_at TIMESTAMP, used BOOLEAN DEFAULT FALSE, created_at TIMESTAMP DEFAULT NOW())""",
+        """CREATE TABLE IF NOT EXISTS saved_listings (user_id TEXT, listing_id TEXT,
+            created_at TIMESTAMP DEFAULT NOW(), PRIMARY KEY (user_id, listing_id))""",
+    ]
     try:
-        conn = get_db(); cur = conn.cursor()
-        cur.execute("""
-            ALTER TABLE users ADD COLUMN IF NOT EXISTS bio TEXT;
-            ALTER TABLE users ADD COLUMN IF NOT EXISTS budget_min INTEGER;
-            ALTER TABLE users ADD COLUMN IF NOT EXISTS budget_max INTEGER;
-            ALTER TABLE users ADD COLUMN IF NOT EXISTS rooms TEXT;
-            ALTER TABLE users ADD COLUMN IF NOT EXISTS move_in DATE;
-            ALTER TABLE users ADD COLUMN IF NOT EXISTS lang TEXT;
-            ALTER TABLE users ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMP;
-            ALTER TABLE users ADD COLUMN IF NOT EXISTS session_expires_at TIMESTAMP;
-            ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url TEXT;
-            ALTER TABLE users ADD COLUMN IF NOT EXISTS session_token TEXT;
-            ALTER TABLE users ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP DEFAULT NOW();
-            CREATE TABLE IF NOT EXISTS password_resets (
-                token_hash TEXT PRIMARY KEY,
-                user_id TEXT,
-                expires_at TIMESTAMP,
-                used BOOLEAN DEFAULT FALSE,
-                created_at TIMESTAMP DEFAULT NOW()
-            );
-            CREATE TABLE IF NOT EXISTS saved_listings (
-                user_id TEXT,
-                listing_id TEXT,
-                created_at TIMESTAMP DEFAULT NOW(),
-                PRIMARY KEY (user_id, listing_id)
-            );
-        """)
-        conn.commit(); cur.close(); conn.close()
+        conn = get_db(); conn.autocommit = True; cur = conn.cursor()
+        for sql in steps:
+            try: cur.execute(sql)
+            except Exception as e: print(f"Migration step failed: {sql.split('(')[0][:60]} -> {e}")
+        cur.close(); conn.close()
     except Exception as e:
         print(f"Accounts upgrade: {e}")
 
@@ -763,34 +764,38 @@ def admin_waitlist(x_admin_secret: Optional[str] = Header(None), limit: int = 50
     cur.close(); conn.close()
     return {"waitlist": rows}
 
+def _safe_count(cur, conn, sql, problems):
+    try:
+        cur.execute(sql)
+        return list(cur.fetchone().values())[0]
+    except Exception as e:
+        conn.rollback()
+        problems.append(str(e).split("\n")[0][:200])
+        return None
+
 @app.get("/admin/stats")
 def admin_stats(x_admin_secret: Optional[str] = Header(None)):
     check_admin(x_admin_secret)
+    problems = []
     try:
         conn = get_db()
         cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
-        cur.execute("SELECT COUNT(*) as total FROM users")
-        total_users = cur.fetchone()["total"]
-        cur.execute("SELECT COUNT(*) as h FROM users WHERE role = 'host'")
-        hosts = cur.fetchone()["h"]
-        cur.execute("SELECT COUNT(*) as s FROM users WHERE role = 'seeker'")
-        seekers = cur.fetchone()["s"]
-        cur.execute("SELECT COUNT(*) as total FROM listings WHERE is_active = TRUE")
-        total_listings = cur.fetchone()["total"]
-        cur.execute("SELECT COUNT(*) as n FROM users WHERE created_at >= NOW() - INTERVAL '24 hours'")
-        new_today = cur.fetchone()["n"]
-        try:
-            cur.execute("SELECT COUNT(*) as w FROM waitlist")
-            waitlist = cur.fetchone()["w"]
-        except Exception:
-            conn.rollback(); waitlist = 0
+        out = {
+            "total_users": _safe_count(cur, conn, "SELECT COUNT(*) AS n FROM users", problems),
+            "hosts": _safe_count(cur, conn, "SELECT COUNT(*) AS n FROM users WHERE role = 'host'", problems),
+            "seekers": _safe_count(cur, conn, "SELECT COUNT(*) AS n FROM users WHERE role IS DISTINCT FROM 'host'", problems),
+            "total_listings": _safe_count(cur, conn, "SELECT COUNT(*) AS n FROM listings", problems),
+            "new_users_today": _safe_count(cur, conn, "SELECT COUNT(*) AS n FROM users WHERE created_at >= NOW() - INTERVAL '24 hours'", problems),
+            "waitlist": _safe_count(cur, conn, "SELECT COUNT(*) AS n FROM waitlist", problems),
+        }
         cur.close(); conn.close()
-        return {"total_users": total_users, "hosts": hosts, "seekers": seekers,
-                "total_listings": total_listings, "new_users_today": new_today,
-                "waitlist": waitlist}
+        if problems:
+            print(f"Admin stats problems: {problems}")
+            out["warnings"] = problems
+        return out
     except Exception as e:
-        print(f"API error: {e}")
-        return {"error": "Something went wrong"}
+        print(f"Admin stats error: {e}")
+        return {"error": "Database connection failed: " + str(e).split("\n")[0][:200]}
 
 ADMIN_USER_COLS = """id, full_name, email, whatsapp, age, role, neighborhoods, rooms, budget_min, budget_max,
     move_in, bio, lang, avatar_url, created_at, updated_at, last_login_at"""
@@ -814,8 +819,16 @@ def admin_users(x_admin_secret: Optional[str] = Header(None), limit: int = 500, 
         conn = get_db(); cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
         cur.execute(f"SELECT COUNT(*) AS n FROM users {w}", vals)
         total = cur.fetchone()["n"]
-        cur.execute(f"SELECT {ADMIN_USER_COLS} FROM users {w} ORDER BY created_at DESC LIMIT %s OFFSET %s", vals + [min(limit, 2000), offset])
-        users = [_clean(u) for u in cur.fetchall()]
+        try:
+            cur.execute(f"SELECT {ADMIN_USER_COLS} FROM users {w} ORDER BY created_at DESC LIMIT %s OFFSET %s", vals + [min(limit, 2000), offset])
+        except Exception as e:
+            print(f"Admin users fallback: {e}")
+            conn.rollback()
+            cur.execute(f"SELECT * FROM users {w} ORDER BY created_at DESC NULLS LAST LIMIT %s OFFSET %s", vals + [min(limit, 2000), offset])
+        users = []
+        for u in cur.fetchall():
+            u = _clean(u); u.pop("password_hash", None); u.pop("session_token", None); u.pop("session_expires_at", None)
+            users.append(u)
         cur.close(); conn.close()
         return {"users": users, "total": total}
     except Exception as e:
