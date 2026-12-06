@@ -125,8 +125,7 @@ footer{position:relative;z-index:1;max-width:1240px;width:100%;margin:0 auto;pad
 footer a{text-decoration:none}
 
 @media (max-width:640px){
-  .sun{width:420px;height:420px;right:-220px;bottom:-260px;opacity:.9}
-  html[dir=rtl] .sun{left:-220px}
+  .sun{display:none}
   .roles{grid-template-columns:1fr}
   .role-card{min-height:0;flex-direction:row;align-items:center;gap:16px;padding:20px}
   .role-name{margin:0 0 2px;font-size:24px}
@@ -165,7 +164,7 @@ footer a{text-decoration:none}
     </div>
     <p class="err-box" id="l-err" aria-live="polite"></p>
     <button class="btn-primary" id="l-btn" type="submit" data-i18n="signin">Sign in →</button>
-    <p class="form-foot"><a href="mailto:hello@baitaa.com?subject=Baita%20password" data-i18n="forgot">Forgot your password?</a></p>
+    <p class="form-foot"><a href="reset.html" data-i18n="forgot">Forgot your password?</a></p>
     <p class="form-foot" style="margin-top:10px" data-i18n="no_acc">No account yet? <a href="join.html">Create one</a></p>
   </form>
 </div>
