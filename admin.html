@@ -192,6 +192,7 @@ tr:hover td{background:#FFFAF3}
       <div class="stat-card"><div class="stat-label">Hosts</div><div class="stat-val" id="s-hosts">—</div><div class="stat-sub">listing owners</div></div>
       <div class="stat-card"><div class="stat-label">Seekers</div><div class="stat-val" id="s-seekers">—</div><div class="stat-sub">apartment hunters</div></div>
       <div class="stat-card"><div class="stat-label">Listings</div><div class="stat-val" id="s-listings">—</div></div>
+      <div class="stat-card"><div class="stat-label">Waitlist</div><div class="stat-val" id="s-waitlist">—</div><div class="stat-sub">waiting for the app</div></div>
       <div class="stat-card"><div class="stat-label">New Today</div><div class="stat-val" id="s-today">—</div><div class="stat-sub">new signups</div></div>
     </div>
 
@@ -260,6 +261,7 @@ async function loadStats() {
     document.getElementById('s-seekers').textContent = d.seekers ?? '—';
     document.getElementById('s-listings').textContent = d.total_listings ?? '—';
     document.getElementById('s-today').textContent = d.new_users_today ?? '—';
+    document.getElementById('s-waitlist').textContent = d.waitlist ?? '—';
     document.getElementById('login-screen').style.display = 'none';
     document.getElementById('dashboard').style.display = 'block';
   } catch(e) {
