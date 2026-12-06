@@ -248,6 +248,7 @@ tr.fresh{animation:fresh 2.5s ease}
       if (d.error) { var x = new Error('stats: ' + d.error); x.detail = 'The server answered with an error on /admin/stats.'; throw x; }
       [['s-total', 'total_users'], ['s-seekers', 'seekers'], ['s-hosts', 'hosts'], ['s-today', 'new_users_today'], ['s-waitlist', 'waitlist'], ['s-listings', 'total_listings']]
         .forEach(function (p) { document.getElementById(p[0]).textContent = d[p[1]] != null ? d[p[1]] : '—'; });
+      if (d.warnings && d.warnings.length) toast('Database note', d.warnings[0]);
     });
   }
 
