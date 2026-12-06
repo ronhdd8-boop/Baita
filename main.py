@@ -329,6 +329,75 @@ def logout(authorization: Optional[str] = Header(None)):
     return {"success": True}
 
 # ── ADMIN ─────────────────────────────────────────────
+# ── WAITLIST (pre-launch) ──
+@app.on_event("startup")
+async def create_waitlist_table():
+    try:
+        conn = get_db()
+        cur = conn.cursor()
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS waitlist (
+                email TEXT PRIMARY KEY,
+                role TEXT DEFAULT 'seeker',
+                neighborhood TEXT,
+                lang TEXT,
+                created_at TIMESTAMP DEFAULT NOW()
+            );
+        """)
+        conn.commit(); cur.close(); conn.close()
+    except Exception as e:
+        print(f"Waitlist table: {e}")
+
+class WaitlistEntry(BaseModel):
+    email: str
+    role: Optional[str] = "seeker"
+    neighborhood: Optional[str] = None
+    lang: Optional[str] = "en"
+
+@app.post("/waitlist")
+def join_waitlist(entry: WaitlistEntry):
+    email = (entry.email or "").strip().lower()
+    if len(email) > 254 or "@" not in email or "." not in email.split("@")[-1]:
+        return {"success": False, "error": "Please enter a valid email"}
+    role = entry.role if entry.role in ("seeker", "owner", "agent") else "seeker"
+    try:
+        conn = get_db()
+        cur = conn.cursor()
+        cur.execute("""
+            INSERT INTO waitlist (email, role, neighborhood, lang)
+            VALUES (%s, %s, %s, %s)
+            ON CONFLICT (email) DO NOTHING
+        """, (email, role, (entry.neighborhood or "")[:80], (entry.lang or "en")[:5]))
+        conn.commit()
+        cur.execute("SELECT COUNT(*) FROM waitlist")
+        count = cur.fetchone()[0]
+        cur.close(); conn.close()
+        return {"success": True, "count": count}
+    except Exception as e:
+        print(f"Waitlist error: {e}")
+        return {"success": False, "error": "Something went wrong, please try again"}
+
+@app.get("/waitlist/count")
+def waitlist_count():
+    try:
+        conn = get_db(); cur = conn.cursor()
+        cur.execute("SELECT COUNT(*) FROM waitlist")
+        n = cur.fetchone()[0]
+        cur.close(); conn.close()
+        return {"count": n}
+    except Exception:
+        return {"count": 0}
+
+@app.get("/admin/waitlist")
+def admin_waitlist(x_admin_secret: Optional[str] = Header(None), limit: int = 500):
+    check_admin(x_admin_secret)
+    conn = get_db()
+    cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
+    cur.execute("SELECT email, role, neighborhood, lang, created_at FROM waitlist ORDER BY created_at DESC LIMIT %s", (min(limit, 5000),))
+    rows = cur.fetchall()
+    cur.close(); conn.close()
+    return {"waitlist": rows}
+
 @app.get("/admin/stats")
 def admin_stats(x_admin_secret: Optional[str] = Header(None)):
     check_admin(x_admin_secret)
@@ -345,9 +414,15 @@ def admin_stats(x_admin_secret: Optional[str] = Header(None)):
         total_listings = cur.fetchone()["total"]
         cur.execute("SELECT COUNT(*) as n FROM users WHERE created_at >= NOW() - INTERVAL '24 hours'")
         new_today = cur.fetchone()["n"]
+        try:
+            cur.execute("SELECT COUNT(*) as w FROM waitlist")
+            waitlist = cur.fetchone()["w"]
+        except Exception:
+            conn.rollback(); waitlist = 0
         cur.close(); conn.close()
         return {"total_users": total_users, "hosts": hosts, "seekers": seekers,
-                "total_listings": total_listings, "new_users_today": new_today}
+                "total_listings": total_listings, "new_users_today": new_today,
+                "waitlist": waitlist}
     except Exception as e:
         return {"error": str(e)}
 
