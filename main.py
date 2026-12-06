@@ -1,4 +1,5 @@
-from fastapi import FastAPI, Query, HTTPException, Header, Depends
+from fastapi import FastAPI, Query, HTTPException, Header, Depends, Request
+from fastapi.responses import Response
 from fastapi.middleware.cors import CORSMiddleware
 import psycopg2
 import psycopg2.extras
@@ -9,26 +10,53 @@ import hashlib
 import time
 import secrets
 import hmac
+import re
+import json
+import threading
+import urllib.request
+from datetime import date, datetime, timedelta
 
 app = FastAPI()
 
+ALLOWED_ORIGINS = [o.strip() for o in os.environ.get(
+    "ALLOWED_ORIGINS",
+    "https://baitaa.com,https://www.baitaa.com,https://baita.onrender.com"
+).split(",") if o.strip()]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=ALLOWED_ORIGINS,
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "X-Admin-Secret"],
 )
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Cache-Control"] = "no-store"
+    return response
 
 DATABASE_URL = os.environ.get("DATABASE_URL")
 # No default: if ADMIN_SECRET is not set on the server, the admin API stays locked.
 ADMIN_SECRET = os.environ.get("ADMIN_SECRET", "")
 
+_admin_fails = []
+
 def check_admin(secret: Optional[str]):
+    now = time.time()
+    _admin_fails[:] = [t for t in _admin_fails if now - t < 900]
+    if len(_admin_fails) >= 20:  # too many wrong secrets: admin locked for 15 minutes
+        raise HTTPException(status_code=429, detail="Too many attempts")
     if not ADMIN_SECRET or not secret or not hmac.compare_digest(secret, ADMIN_SECRET):
+        _admin_fails.append(now)
         raise HTTPException(status_code=403, detail="Forbidden")
 
 def get_db():
-    return psycopg2.connect(DATABASE_URL)
+    # All times are stored in UTC, whatever the database's own setting
+    return psycopg2.connect(DATABASE_URL, options="-c timezone=UTC")
 
 def create_tables():
     conn = get_db()
@@ -98,13 +126,23 @@ def verify_pwd(pwd, stored):
             return False
     return hmac.compare_digest(hashlib.sha256(pwd.encode()).hexdigest(), stored)
 
+SESSION_DAYS = 30
+
+def token_hash(token):
+    return hashlib.sha256(token.encode()).hexdigest()
+
+def new_session():
+    """Returns (token for the browser, hash for the database, expiry)."""
+    token = secrets.token_urlsafe(32)
+    return token, token_hash(token), datetime.utcnow() + timedelta(days=SESSION_DAYS)
+
 def get_user_by_token(token):
-    if not token:
+    if not token or len(token) > 200:
         return None
     try:
         conn = get_db()
         cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
-        cur.execute("SELECT * FROM users WHERE session_token = %s", (token,))
+        cur.execute("SELECT * FROM users WHERE session_token = %s AND (session_expires_at IS NULL OR session_expires_at > NOW())", (token_hash(token),))
         user = cur.fetchone()
         cur.close()
         conn.close()
@@ -152,7 +190,8 @@ def get_listings(
         cur.close(); conn.close()
         return {"total": total, "listings": [dict(l) for l in listings]}
     except Exception as e:
-        return {"total": 0, "listings": [], "error": str(e)}
+        print(f"API error: {e}")
+        return {"total": 0, "listings": [], "error": "Something went wrong"}
 
 @app.get("/stats")
 def get_stats():
@@ -186,7 +225,8 @@ class NewListing(BaseModel):
     contact_phone: str = ""
 
 @app.post("/listings/post")
-def post_listing(listing: NewListing):
+def post_listing(listing: NewListing, authorization: Optional[str] = Header(None)):
+    auth_user(authorization)  # only signed-in Baita accounts can post
     try:
         lid = hashlib.md5(f"baita-{listing.title}-{time.time()}".encode()).hexdigest()
         conn = get_db()
@@ -200,7 +240,8 @@ def post_listing(listing: NewListing):
         conn.commit(); cur.close(); conn.close()
         return {"success": True, "id": lid}
     except Exception as e:
-        return {"success": False, "error": str(e)}
+        print(f"API error: {e}")
+        return {"success": False, "error": "Something went wrong"}
 
 # ── AUTH ──────────────────────────────────────────────
 class NewUser(BaseModel):
@@ -213,29 +254,67 @@ class NewUser(BaseModel):
     password: str = ""
     avatar_url: str = ""
 
+# ── NEW-SIGNUP ALERTS FOR THE ADMIN ──
+# Optional, set on Render:
+#   Telegram (instant phone alert): TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID
+#   Email via Resend:               RESEND_API_KEY + ADMIN_EMAIL (+ ALERT_FROM, e.g. "Baita <alerts@baitaa.com>")
+def _post_json(url, payload, headers):
+    req = urllib.request.Request(url, data=json.dumps(payload).encode(), headers={"Content-Type": "application/json", **headers}, method="POST")
+    urllib.request.urlopen(req, timeout=10).read()
+
+def notify_new_user(u):
+    def run():
+        role = "Host (owner/agent)" if u.get("role") == "host" else "Seeker"
+        lines = [f"New Baita account: {u.get('full_name')}", f"Email: {u.get('email')}",
+                 f"WhatsApp: {u.get('whatsapp') or '-'}", f"Role: {role}"]
+        text = "\n".join(lines)
+        tg_token, tg_chat = os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
+        if tg_token and tg_chat:
+            try: _post_json(f"https://api.telegram.org/bot{tg_token}/sendMessage", {"chat_id": tg_chat, "text": text}, {})
+            except Exception as e: print(f"Telegram alert failed: {e}")
+        rk, to = os.environ.get("RESEND_API_KEY"), os.environ.get("ADMIN_EMAIL")
+        if rk and to:
+            try: _post_json("https://api.resend.com/emails", {
+                    "from": os.environ.get("ALERT_FROM", "Baita <onboarding@resend.dev>"), "to": [to],
+                    "subject": f"New Baita account: {u.get('full_name')}", "text": text},
+                    {"Authorization": f"Bearer {rk}"})
+            except Exception as e: print(f"Email alert failed: {e}")
+    threading.Thread(target=run, daemon=True).start()
+
+EMAIL_RE = re.compile(r"^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$")
+
 @app.post("/users/register")
 def register(user: NewUser):
-    if len(user.password) < 8:
+    email = (user.email or "").strip().lower()
+    name = (user.full_name or "").strip()
+    if not EMAIL_RE.match(email) or len(email) > 254:
+        return {"success": False, "error": "Please enter a valid email"}
+    if not name or len(name) > 80:
+        return {"success": False, "error": "Please enter your name"}
+    if len(user.password) < 8 or len(user.password) > 200:
         return {"success": False, "error": "Password must be at least 8 characters"}
+    role = user.role if user.role in ("seeker", "host") else "seeker"
+    whatsapp = re.sub(r"[^0-9+]", "", user.whatsapp or "")[:20]
+    age = max(0, min(int(user.age or 0), 120))
     try:
-        uid = hashlib.md5(f"{user.email}-{time.time()}".encode()).hexdigest()
+        uid = secrets.token_hex(16)
         pwd_hash = hash_pwd(user.password)
-        token = secrets.token_urlsafe(32)
-        nbhd = ",".join(user.neighborhoods)
+        token, t_hash, expires = new_session()
+        nbhd = ",".join(str(n)[:40] for n in (user.neighborhoods or [])[:20])
         conn = get_db()
         cur = conn.cursor()
         # An existing account is never overwritten: that would let anyone take it over.
         cur.execute("""
-            INSERT INTO users (id, full_name, email, whatsapp, age, role, neighborhoods, password_hash, avatar_url, session_token)
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            INSERT INTO users (id, full_name, email, whatsapp, age, role, neighborhoods, password_hash, session_token, session_expires_at, last_login_at)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, NOW())
             ON CONFLICT (email) DO NOTHING
             RETURNING id
-        """, (uid, user.full_name, user.email.strip().lower(), user.whatsapp,
-              user.age, user.role, nbhd, pwd_hash, user.avatar_url, token))
+        """, (uid, name, email, whatsapp, age, role, nbhd, pwd_hash, t_hash, expires))
         row = cur.fetchone()
         conn.commit(); cur.close(); conn.close()
         if not row:
             return {"success": False, "error": "An account with this email already exists. Please sign in."}
+        notify_new_user({"full_name": name, "email": email, "whatsapp": whatsapp, "role": role, "age": age})
         return {"success": True, "token": token, "user_id": row[0]}
     except Exception as e:
         print(f"Register error: {e}")
@@ -245,8 +324,20 @@ class LoginData(BaseModel):
     email: str
     password: str
 
+# Simple brute-force protection: max 8 failed attempts per email per 15 minutes
+_failed_logins = {}
+
+def _too_many_attempts(email):
+    now = time.time()
+    attempts = [t for t in _failed_logins.get(email, []) if now - t < 900]
+    _failed_logins[email] = attempts
+    return len(attempts) >= 8
+
 @app.post("/users/login")
 def login(data: LoginData):
+    email_key = (data.email or "").strip().lower()
+    if _too_many_attempts(email_key):
+        return {"success": False, "error": "Too many attempts. Please wait 15 minutes and try again."}
     try:
         conn = get_db()
         cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
@@ -254,14 +345,16 @@ def login(data: LoginData):
         user = cur.fetchone()
         if not user or not verify_pwd(data.password, user["password_hash"]):
             cur.close(); conn.close()
+            _failed_logins.setdefault(email_key, []).append(time.time())
             return {"success": False, "error": "Invalid email or password"}
-        token = secrets.token_urlsafe(32)
+        _failed_logins.pop(email_key, None)
+        token, t_hash, expires = new_session()
         cur2 = conn.cursor()
         new_hash = user["password_hash"]
         if not new_hash.startswith("pbkdf2$"):
             new_hash = hash_pwd(data.password)  # upgrade old unsalted hash
-        cur2.execute("UPDATE users SET session_token = %s, password_hash = %s, updated_at = NOW() WHERE id = %s",
-                     (token, new_hash, user["id"]))
+        cur2.execute("UPDATE users SET session_token = %s, session_expires_at = %s, password_hash = %s, last_login_at = NOW() WHERE id = %s",
+                     (t_hash, expires, new_hash, user["id"]))
         conn.commit(); cur.close(); cur2.close(); conn.close()
         return {"success": True, "token": token, "user": {
             "id": user["id"], "full_name": user["full_name"],
@@ -271,7 +364,8 @@ def login(data: LoginData):
             "avatar_url": user["avatar_url"]
         }}
     except Exception as e:
-        return {"success": False, "error": str(e)}
+        print(f"Login error: {e}")
+        return {"success": False, "error": "Sign-in failed, please try again"}
 
 @app.get("/users/me")
 def get_me(authorization: Optional[str] = Header(None)):
@@ -281,6 +375,8 @@ def get_me(authorization: Optional[str] = Header(None)):
         raise HTTPException(status_code=401, detail="Unauthorized")
     user.pop("password_hash", None)
     user.pop("session_token", None)
+    for k in ("move_in",):
+        if user.get(k) is not None: user[k] = str(user[k])
     return {"user": user}
 
 class UpdateUser(BaseModel):
@@ -289,32 +385,158 @@ class UpdateUser(BaseModel):
     age: Optional[int] = None
     neighborhoods: Optional[list] = None
     avatar_url: Optional[str] = None
+    bio: Optional[str] = None
+    budget_min: Optional[int] = None
+    budget_max: Optional[int] = None
+    rooms: Optional[list] = None
+    move_in: Optional[str] = None
+    lang: Optional[str] = None
 
-@app.put("/users/me")
-def update_me(data: UpdateUser, authorization: Optional[str] = Header(None)):
+def auth_user(authorization):
     token = authorization.replace("Bearer ", "") if authorization else None
     user = get_user_by_token(token)
     if not user:
         raise HTTPException(status_code=401, detail="Unauthorized")
+    return user
+
+@app.put("/users/me")
+def update_me(data: UpdateUser, authorization: Optional[str] = Header(None)):
+    user = auth_user(authorization)
+    fields, vals = [], []
+    def put(col, val):
+        fields.append(f"{col} = %s"); vals.append(val)
+    if data.full_name is not None:
+        name = data.full_name.strip()[:80]
+        if not name:
+            return {"success": False, "error": "Name cannot be empty"}
+        put("full_name", name)
+    if data.whatsapp is not None: put("whatsapp", re.sub(r"[^0-9+]", "", data.whatsapp)[:20])
+    if data.age is not None: put("age", max(0, min(data.age, 120)))
+    if data.bio is not None: put("bio", data.bio.strip()[:300])
+    if data.neighborhoods is not None: put("neighborhoods", ",".join(str(n)[:40] for n in data.neighborhoods[:20]))
+    if data.rooms is not None: put("rooms", ",".join(str(r)[:5] for r in data.rooms[:8]))
+    if data.budget_min is not None: put("budget_min", max(0, min(data.budget_min, 200000)))
+    if data.budget_max is not None: put("budget_max", max(0, min(data.budget_max, 200000)))
+    if data.lang is not None and data.lang in ("en", "he"): put("lang", data.lang)
+    if data.move_in is not None:
+        if data.move_in == "":
+            put("move_in", None)
+        else:
+            try: put("move_in", date.fromisoformat(data.move_in))
+            except ValueError: return {"success": False, "error": "Invalid date"}
+    if data.avatar_url is not None:
+        a = data.avatar_url
+        if a and not (a.startswith("data:image/jpeg;base64,") or a.startswith("data:image/png;base64,") or a.startswith("https://")):
+            return {"success": False, "error": "Invalid photo"}
+        if len(a) > 600000:
+            return {"success": False, "error": "Photo is too large"}
+        put("avatar_url", a or None)
+    if not fields:
+        return {"success": True}
+    fields.append("updated_at = NOW()")
+    vals.append(user["id"])
     try:
-        fields = []
-        vals = []
-        if data.full_name: fields.append("full_name = %s"); vals.append(data.full_name)
-        if data.whatsapp: fields.append("whatsapp = %s"); vals.append(data.whatsapp)
-        if data.age: fields.append("age = %s"); vals.append(data.age)
-        if data.neighborhoods is not None: fields.append("neighborhoods = %s"); vals.append(",".join(data.neighborhoods))
-        if data.avatar_url: fields.append("avatar_url = %s"); vals.append(data.avatar_url)
-        if not fields:
-            return {"success": True}
-        fields.append("updated_at = NOW()")
-        vals.append(user["id"])
-        conn = get_db()
-        cur = conn.cursor()
+        conn = get_db(); cur = conn.cursor()
         cur.execute(f"UPDATE users SET {', '.join(fields)} WHERE id = %s", vals)
         conn.commit(); cur.close(); conn.close()
         return {"success": True}
     except Exception as e:
-        return {"success": False, "error": str(e)}
+        print(f"Update error: {e}")
+        return {"success": False, "error": "Could not save, please try again"}
+
+class PasswordChange(BaseModel):
+    current_password: str
+    new_password: str
+
+@app.post("/users/me/password")
+def change_password(data: PasswordChange, authorization: Optional[str] = Header(None)):
+    user = auth_user(authorization)
+    if not verify_pwd(data.current_password, user["password_hash"]):
+        return {"success": False, "error": "Current password is incorrect"}
+    if len(data.new_password) < 8:
+        return {"success": False, "error": "Password must be at least 8 characters"}
+    if len(data.new_password) > 200:
+        return {"success": False, "error": "Password is too long"}
+    token, t_hash, expires = new_session()  # signs out other devices
+    conn = get_db(); cur = conn.cursor()
+    cur.execute("UPDATE users SET password_hash = %s, session_token = %s, session_expires_at = %s, updated_at = NOW() WHERE id = %s",
+                (hash_pwd(data.new_password), t_hash, expires, user["id"]))
+    conn.commit(); cur.close(); conn.close()
+    return {"success": True, "token": token}
+
+class DeleteAccount(BaseModel):
+    password: str
+
+@app.post("/users/me/delete")
+def delete_account(data: DeleteAccount, authorization: Optional[str] = Header(None)):
+    user = auth_user(authorization)
+    if not verify_pwd(data.password, user["password_hash"]):
+        return {"success": False, "error": "Password is incorrect"}
+    conn = get_db(); cur = conn.cursor()
+    uid = user["id"]
+    cur.execute("DELETE FROM saved_listings WHERE user_id = %s", (uid,))
+    cur.execute("DELETE FROM messages WHERE from_user_id = %s OR to_user_id = %s", (uid, uid))
+    cur.execute("DELETE FROM conversations WHERE user1_id = %s OR user2_id = %s", (uid, uid))
+    cur.execute("DELETE FROM users WHERE id = %s", (uid,))
+    conn.commit(); cur.close(); conn.close()
+    return {"success": True}
+
+# Saved flats
+@app.get("/users/me/saved")
+def get_saved(authorization: Optional[str] = Header(None)):
+    user = auth_user(authorization)
+    conn = get_db(); cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
+    cur.execute("""
+        SELECT l.*, s.created_at AS saved_at FROM saved_listings s
+        JOIN listings l ON l.id = s.listing_id
+        WHERE s.user_id = %s ORDER BY s.created_at DESC LIMIT 200
+    """, (user["id"],))
+    rows = [dict(r) for r in cur.fetchall()]
+    cur.close(); conn.close()
+    return {"saved": rows}
+
+@app.post("/users/me/saved/{listing_id}")
+def save_listing(listing_id: str, authorization: Optional[str] = Header(None)):
+    user = auth_user(authorization)
+    conn = get_db(); cur = conn.cursor()
+    cur.execute("INSERT INTO saved_listings (user_id, listing_id) VALUES (%s, %s) ON CONFLICT DO NOTHING", (user["id"], listing_id[:80]))
+    conn.commit(); cur.close(); conn.close()
+    return {"success": True}
+
+@app.delete("/users/me/saved/{listing_id}")
+def unsave_listing(listing_id: str, authorization: Optional[str] = Header(None)):
+    user = auth_user(authorization)
+    conn = get_db(); cur = conn.cursor()
+    cur.execute("DELETE FROM saved_listings WHERE user_id = %s AND listing_id = %s", (user["id"], listing_id))
+    conn.commit(); cur.close(); conn.close()
+    return {"success": True}
+
+@app.on_event("startup")
+async def upgrade_accounts():
+    try:
+        conn = get_db(); cur = conn.cursor()
+        cur.execute("""
+            ALTER TABLE users ADD COLUMN IF NOT EXISTS bio TEXT;
+            ALTER TABLE users ADD COLUMN IF NOT EXISTS budget_min INTEGER;
+            ALTER TABLE users ADD COLUMN IF NOT EXISTS budget_max INTEGER;
+            ALTER TABLE users ADD COLUMN IF NOT EXISTS rooms TEXT;
+            ALTER TABLE users ADD COLUMN IF NOT EXISTS move_in DATE;
+            ALTER TABLE users ADD COLUMN IF NOT EXISTS lang TEXT;
+            ALTER TABLE users ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMP;
+            ALTER TABLE users ADD COLUMN IF NOT EXISTS session_expires_at TIMESTAMP;
+            ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url TEXT;
+            ALTER TABLE users ADD COLUMN IF NOT EXISTS session_token TEXT;
+            ALTER TABLE users ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP DEFAULT NOW();
+            CREATE TABLE IF NOT EXISTS saved_listings (
+                user_id TEXT,
+                listing_id TEXT,
+                created_at TIMESTAMP DEFAULT NOW(),
+                PRIMARY KEY (user_id, listing_id)
+            );
+        """)
+        conn.commit(); cur.close(); conn.close()
+    except Exception as e:
+        print(f"Accounts upgrade: {e}")
 
 @app.post("/users/logout")
 def logout(authorization: Optional[str] = Header(None)):
@@ -323,7 +545,7 @@ def logout(authorization: Optional[str] = Header(None)):
         try:
             conn = get_db()
             cur = conn.cursor()
-            cur.execute("UPDATE users SET session_token = NULL WHERE session_token = %s", (token,))
+            cur.execute("UPDATE users SET session_token = NULL WHERE session_token = %s", (token_hash(token),))
             conn.commit(); cur.close(); conn.close()
         except: pass
     return {"success": True}
@@ -394,7 +616,7 @@ def admin_waitlist(x_admin_secret: Optional[str] = Header(None), limit: int = 50
     conn = get_db()
     cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
     cur.execute("SELECT email, role, neighborhood, lang, created_at FROM waitlist ORDER BY created_at DESC LIMIT %s", (min(limit, 5000),))
-    rows = cur.fetchall()
+    rows = [_clean(r) for r in cur.fetchall()]
     cur.close(); conn.close()
     return {"waitlist": rows}
 
@@ -424,23 +646,69 @@ def admin_stats(x_admin_secret: Optional[str] = Header(None)):
                 "total_listings": total_listings, "new_users_today": new_today,
                 "waitlist": waitlist}
     except Exception as e:
-        return {"error": str(e)}
+        print(f"API error: {e}")
+        return {"error": "Something went wrong"}
+
+ADMIN_USER_COLS = """id, full_name, email, whatsapp, age, role, neighborhoods, rooms, budget_min, budget_max,
+    move_in, bio, lang, avatar_url, created_at, updated_at, last_login_at"""
+
+def _clean(row):
+    d = dict(row)
+    for k, v in d.items():
+        if isinstance(v, (datetime, date)): d[k] = v.isoformat()
+    return d
 
 @app.get("/admin/users")
-def admin_users(x_admin_secret: Optional[str] = Header(None), limit: int = 100, offset: int = 0):
+def admin_users(x_admin_secret: Optional[str] = Header(None), limit: int = 500, offset: int = 0, q: str = "", role: str = ""):
+    check_admin(x_admin_secret)
+    where, vals = [], []
+    if q:
+        where.append("(full_name ILIKE %s OR email ILIKE %s OR whatsapp ILIKE %s)"); vals += [f"%{q[:80]}%"] * 3
+    if role in ("seeker", "host"):
+        where.append("role = %s"); vals.append(role)
+    w = ("WHERE " + " AND ".join(where)) if where else ""
+    try:
+        conn = get_db(); cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
+        cur.execute(f"SELECT COUNT(*) AS n FROM users {w}", vals)
+        total = cur.fetchone()["n"]
+        cur.execute(f"SELECT {ADMIN_USER_COLS} FROM users {w} ORDER BY created_at DESC LIMIT %s OFFSET %s", vals + [min(limit, 2000), offset])
+        users = [_clean(u) for u in cur.fetchall()]
+        cur.close(); conn.close()
+        return {"users": users, "total": total}
+    except Exception as e:
+        print(f"API error: {e}")
+        return {"users": [], "total": 0, "error": "Something went wrong"}
+
+@app.get("/admin/users/new")
+def admin_new_users(since: str, x_admin_secret: Optional[str] = Header(None)):
+    """Accounts created after `since` (ISO time): used by the admin page for live alerts."""
     check_admin(x_admin_secret)
     try:
-        conn = get_db()
-        cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
-        cur.execute("""
-            SELECT id, full_name, email, whatsapp, age, role, neighborhoods, avatar_url, created_at
-            FROM users ORDER BY created_at DESC LIMIT %s OFFSET %s
-        """, (limit, offset))
-        users = cur.fetchall()
-        cur.close(); conn.close()
-        return {"users": [dict(u) for u in users]}
-    except Exception as e:
-        return {"users": [], "error": str(e)}
+        t = datetime.fromisoformat(since.replace("Z", "").split("+")[0])
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Bad date")
+    conn = get_db(); cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
+    cur.execute(f"SELECT {ADMIN_USER_COLS} FROM users WHERE created_at > %s ORDER BY created_at DESC LIMIT 100", (t,))
+    rows = [_clean(u) for u in cur.fetchall()]
+    cur.execute("SELECT NOW() AT TIME ZONE 'UTC' AS now")
+    now = cur.fetchone()["now"]
+    cur.close(); conn.close()
+    return {"users": rows, "server_time": now.isoformat()}
+
+@app.get("/admin/users.csv")
+def admin_users_csv(x_admin_secret: Optional[str] = Header(None)):
+    check_admin(x_admin_secret)
+    import csv, io
+    conn = get_db(); cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
+    cur.execute(f"SELECT {ADMIN_USER_COLS} FROM users ORDER BY created_at DESC")
+    rows = [_clean(u) for u in cur.fetchall()]
+    cur.close(); conn.close()
+    buf = io.StringIO()
+    cols = [c.strip() for c in ADMIN_USER_COLS.replace("\n", " ").split(",") if c.strip() != "avatar_url"]
+    w = csv.DictWriter(buf, fieldnames=cols, extrasaction="ignore"); w.writeheader()
+    for r in rows: w.writerow(r)
+    return Response("\ufeff" + buf.getvalue(), media_type="text/csv",
+                    headers={"Content-Disposition": "attachment; filename=baita-users.csv"})
 
 @app.get("/admin/listings")
 def admin_listings(x_admin_secret: Optional[str] = Header(None), limit: int = 100, offset: int = 0):
@@ -453,7 +721,8 @@ def admin_listings(x_admin_secret: Optional[str] = Header(None), limit: int = 10
         cur.close(); conn.close()
         return {"listings": [dict(l) for l in listings]}
     except Exception as e:
-        return {"listings": [], "error": str(e)}
+        print(f"API error: {e}")
+        return {"listings": [], "error": "Something went wrong"}
 
 # ── MESSAGES ──────────────────────────────────────────────
 
@@ -499,7 +768,18 @@ def send_message(msg: NewMessage, authorization: Optional[str] = Header(None)):
     user = get_user_by_token(token)
     if not user:
         raise HTTPException(status_code=401, detail="Unauthorized")
+    content = (msg.content or "").strip()
+    if not content or len(content) > 2000:
+        return {"success": False, "error": "Message must be 1 to 2000 characters"}
+    if msg.to_user_id == user["id"]:
+        return {"success": False, "error": "Invalid recipient"}
+    msg.content = content
     try:
+        _c = get_db(); _k = _c.cursor()
+        _k.execute("SELECT 1 FROM users WHERE id = %s", (msg.to_user_id,))
+        exists = _k.fetchone(); _k.close(); _c.close()
+        if not exists:
+            return {"success": False, "error": "Invalid recipient"}
         msg_id = hashlib.md5(f"{user['id']}-{msg.to_user_id}-{time.time()}".encode()).hexdigest()
         conn = get_db()
         cur = conn.cursor()
@@ -520,7 +800,8 @@ def send_message(msg: NewMessage, authorization: Optional[str] = Header(None)):
         conn.close()
         return {"success": True, "id": msg_id}
     except Exception as e:
-        return {"success": False, "error": str(e)}
+        print(f"API error: {e}")
+        return {"success": False, "error": "Something went wrong"}
 
 @app.get("/messages/conversations")
 def get_conversations(authorization: Optional[str] = Header(None)):
@@ -548,7 +829,8 @@ def get_conversations(authorization: Optional[str] = Header(None)):
         conn.close()
         return {"conversations": [dict(c) for c in convs]}
     except Exception as e:
-        return {"conversations": [], "error": str(e)}
+        print(f"API error: {e}")
+        return {"conversations": [], "error": "Something went wrong"}
 
 @app.get("/messages/thread/{other_user_id}")
 def get_thread(other_user_id: str, authorization: Optional[str] = Header(None)):
@@ -578,7 +860,8 @@ def get_thread(other_user_id: str, authorization: Optional[str] = Header(None)):
         conn.close()
         return {"messages": [dict(m) for m in msgs]}
     except Exception as e:
-        return {"messages": [], "error": str(e)}
+        print(f"API error: {e}")
+        return {"messages": [], "error": "Something went wrong"}
 
 @app.get("/messages/unread")
 def get_unread_count(authorization: Optional[str] = Header(None)):
@@ -614,4 +897,5 @@ def migrate(x_admin_secret: Optional[str] = Header(None)):
         conn.close()
         return {"success": True, "message": "Migration done"}
     except Exception as e:
-        return {"success": False, "error": str(e)}
+        print(f"API error: {e}")
+        return {"success": False, "error": "Something went wrong"}
