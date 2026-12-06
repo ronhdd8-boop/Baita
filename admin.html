@@ -192,6 +192,7 @@ tr.fresh{animation:fresh 2.5s ease}
   function api(path) {
     return fetch(API + path, { headers: { 'X-Admin-Secret': secret } }).then(function (r) {
       if (r.status === 403 || r.status === 429) { var e = new Error(r.status === 429 ? 'locked' : 'forbidden'); e.code = r.status; throw e; }
+      if (!r.ok) throw new Error('HTTP ' + r.status + ' on ' + path.split('?')[0]);
       return r;
     });
   }
@@ -232,7 +233,9 @@ tr.fresh{animation:fresh 2.5s ease}
     }).catch(function (err) {
       try { sessionStorage.removeItem('baita_admin'); } catch (x) {}
       document.getElementById('login').hidden = false; document.getElementById('dash').hidden = true;
-      document.getElementById('login-err').textContent = err.code === 429 ? 'Too many attempts. Try again in 15 minutes.' : err.code === 403 ? 'Wrong admin password.' : 'Cannot reach the server. It may be waking up, try again in 30 seconds.';
+      var msg = err.code === 429 ? 'Too many attempts. Try again in 15 minutes.' : err.code === 403 ? 'Wrong admin password.' : 'Cannot reach the server. It may be waking up, try again in 30 seconds.';
+      if (!err.code) msg += ' [details: ' + (err.message || err) + ' | page: ' + location.origin + ']';
+      document.getElementById('login-err').textContent = msg;
     });
   }
   document.getElementById('logout').addEventListener('click', function () {
@@ -242,7 +245,7 @@ tr.fresh{animation:fresh 2.5s ease}
   /* ── stats ── */
   function loadStats() {
     return api('/admin/stats').then(function (r) { return r.json(); }).then(function (d) {
-      if (d.error) throw new Error('server');
+      if (d.error) { var x = new Error('stats: ' + d.error); x.detail = 'The server answered with an error on /admin/stats.'; throw x; }
       [['s-total', 'total_users'], ['s-seekers', 'seekers'], ['s-hosts', 'hosts'], ['s-today', 'new_users_today'], ['s-waitlist', 'waitlist'], ['s-listings', 'total_listings']]
         .forEach(function (p) { document.getElementById(p[0]).textContent = d[p[1]] != null ? d[p[1]] : '—'; });
     });
