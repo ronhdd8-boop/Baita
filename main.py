@@ -253,6 +253,7 @@ class NewUser(BaseModel):
     neighborhoods: list = []
     password: str = ""
     avatar_url: str = ""
+    lang: Optional[str] = None
 
 # ── NEW-SIGNUP ALERTS FOR THE ADMIN ──
 # Optional, set on Render:
@@ -261,6 +262,41 @@ class NewUser(BaseModel):
 def _post_json(url, payload, headers):
     req = urllib.request.Request(url, data=json.dumps(payload).encode(), headers={"Content-Type": "application/json", **headers}, method="POST")
     urllib.request.urlopen(req, timeout=10).read()
+
+SITE_URL = os.environ.get("SITE_URL", "https://baitaa.com")
+
+def _welcome_email(u):
+    """Branded welcome email, in Hebrew or English."""
+    import html as _h
+    first = _h.escape((u.get("full_name") or "").split(" ")[0])
+    he = u.get("lang") == "he"
+    t = {
+        "subject": f"ברוכים הבאים ל-Baita, {first}" if he else f"Welcome to Baita, {first}",
+        "title": f"ברוכים הבאים, {first}." if he else f"Welcome, {first}.",
+        "p1": "החשבון שלכם ב-Baita מוכן." if he else "Your Baita account is ready.",
+        "p2": ("האפליקציה מגיעה בקרוב לתל אביב. בינתיים, מלאו את הפרופיל והחיפוש שלכם, וההתראות יתחילו ביום ההשקה."
+               if he else "The app is coming to Tel Aviv soon. Meanwhile, fill in your profile and your search: your alerts start on launch day."),
+        "btn": "למרחב שלי" if he else "Go to my space",
+        "foot": "קיבלתם את המייל הזה כי נוצר חשבון Baita עם הכתובת הזו. לא אתם? השיבו למייל הזה." if he
+                else "You received this email because a Baita account was created with this address. Not you? Just reply to this email.",
+    }
+    d = "rtl" if he else "ltr"
+    a = "right" if he else "left"
+    html = f"""<!doctype html><html lang="{'he' if he else 'en'}" dir="{d}"><body style="margin:0;background:#FFF4E8;font-family:Arial,Helvetica,sans-serif;color:#1C1633">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFF4E8;padding:32px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
+<tr><td dir="ltr" style="text-align:{a};font-size:30px;font-weight:800;letter-spacing:-1.5px;padding:0 8px 20px">baita<span style="color:#FF5A1F">.</span></td></tr>
+<tr><td style="background:#FF5A1F;border-radius:28px 28px 0 0;height:120px;font-size:0;line-height:0">&nbsp;</td></tr>
+<tr><td dir="{d}" style="background:#FFFFFF;border-radius:0 0 28px 28px;padding:36px 32px;text-align:{a}">
+<h1 style="margin:0 0 16px;font-size:40px;line-height:1;letter-spacing:-1.5px">{t['title']}</h1>
+<p style="margin:0 0 10px;font-size:17px;line-height:1.55">{t['p1']}</p>
+<p style="margin:0 0 28px;font-size:17px;line-height:1.55;color:#4A4360">{t['p2']}</p>
+<a href="{SITE_URL}/account.html" style="display:inline-block;background:#1C1633;color:#FFF4E8;text-decoration:none;font-weight:700;font-size:16px;padding:16px 28px;border-radius:999px">{t['btn']} {'←' if he else '→'}</a>
+</td></tr>
+<tr><td dir="{d}" style="padding:22px 8px;font-size:12px;line-height:1.5;color:#4A4360;text-align:{a}">{t['foot']}<br>© 2026 Baita · Tel Aviv · <a href="{SITE_URL}" style="color:#4A4360">baitaa.com</a></td></tr>
+</table></td></tr></table></body></html>"""
+    text = f"{t['title']}\n\n{t['p1']}\n{t['p2']}\n\n{SITE_URL}/account.html\n\n{t['foot']}"
+    return t["subject"], html, text
 
 def notify_new_user(u):
     def run():
@@ -275,11 +311,108 @@ def notify_new_user(u):
         rk, to = os.environ.get("RESEND_API_KEY"), os.environ.get("ADMIN_EMAIL")
         if rk and to:
             try: _post_json("https://api.resend.com/emails", {
-                    "from": os.environ.get("ALERT_FROM", "Baita <onboarding@resend.dev>"), "to": [to],
+                    "from": os.environ.get("MAIL_FROM", "Baita <hello@baitaa.com>"), "to": [to],
                     "subject": f"New Baita account: {u.get('full_name')}", "text": text},
                     {"Authorization": f"Bearer {rk}"})
             except Exception as e: print(f"Email alert failed: {e}")
+        # Welcome email to the new member
+        if u.get("email"):
+            try:
+                subject, html, text = _welcome_email(u)
+                send_email(u["email"], subject, html, text)
+            except Exception as e: print(f"Welcome email failed: {e}")
     threading.Thread(target=run, daemon=True).start()
+
+def send_email(to, subject, html, text):
+    """Sends through Resend. Returns True if handed over."""
+    rk = os.environ.get("RESEND_API_KEY")
+    if os.environ.get("DEBUG_EMAILS") == "1":
+        print(f"[DEBUG EMAIL] to={to} subject={subject}\n{text}")
+    if not rk:
+        return False
+    _post_json("https://api.resend.com/emails", {
+        "from": os.environ.get("MAIL_FROM", "Baita <hello@baitaa.com>"), "to": [to],
+        "reply_to": os.environ.get("REPLY_TO", "hello@baitaa.com"),
+        "subject": subject, "html": html, "text": text}, {"Authorization": f"Bearer {rk}"})
+    return True
+
+def _email_shell(he, title, paragraphs, btn_text, btn_url, foot):
+    d, a = ("rtl", "right") if he else ("ltr", "left")
+    ps = "".join(f'<p style="margin:0 0 14px;font-size:17px;line-height:1.55;color:#4A4360">{p}</p>' for p in paragraphs)
+    return f"""<!doctype html><html lang="{'he' if he else 'en'}" dir="{d}"><body style="margin:0;background:#FFF4E8;font-family:Arial,Helvetica,sans-serif;color:#1C1633">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFF4E8;padding:32px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
+<tr><td dir="ltr" style="text-align:{a};font-size:30px;font-weight:800;letter-spacing:-1.5px;padding:0 8px 20px">baita<span style="color:#FF5A1F">.</span></td></tr>
+<tr><td dir="{d}" style="background:#FFFFFF;border-radius:28px;padding:36px 32px;text-align:{a}">
+<h1 style="margin:0 0 18px;font-size:36px;line-height:1.05;letter-spacing:-1.2px;color:#1C1633">{title}</h1>{ps}
+<a href="{btn_url}" style="display:inline-block;margin-top:10px;background:#FF5A1F;color:#1C1633;text-decoration:none;font-weight:700;font-size:16px;padding:16px 28px;border-radius:999px">{btn_text}</a>
+</td></tr>
+<tr><td dir="{d}" style="padding:22px 8px;font-size:12px;line-height:1.5;color:#4A4360;text-align:{a}">{foot}<br>© 2026 Baita · Tel Aviv</td></tr>
+</table></td></tr></table></body></html>"""
+
+# ── PASSWORD RESET ──
+class ForgotData(BaseModel):
+    email: str
+    lang: Optional[str] = "en"
+
+class ResetData(BaseModel):
+    token: str
+    new_password: str
+
+_reset_requests = {}
+
+@app.post("/users/forgot")
+def forgot_password(data: ForgotData):
+    email = (data.email or "").strip().lower()
+    generic = {"success": True}  # same answer whether or not the account exists
+    now = time.time()
+    recent = [t for t in _reset_requests.get(email, []) if now - t < 3600]
+    if len(recent) >= 3 or not EMAIL_RE.match(email):
+        return generic
+    _reset_requests[email] = recent + [now]
+    try:
+        conn = get_db(); cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
+        cur.execute("SELECT id, full_name, lang FROM users WHERE LOWER(email) = %s", (email,))
+        u = cur.fetchone()
+        if not u:
+            cur.close(); conn.close(); return generic
+        token = secrets.token_urlsafe(32)
+        cur.execute("INSERT INTO password_resets (token_hash, user_id, expires_at) VALUES (%s, %s, NOW() + INTERVAL '1 hour')",
+                    (token_hash(token), u["id"]))
+        conn.commit(); cur.close(); conn.close()
+        he = (u.get("lang") or data.lang) == "he"
+        import html as _h
+        first = _h.escape((u.get("full_name") or "").split(" ")[0])
+        link = f"{SITE_URL}/reset.html?token={token}"
+        if he:
+            subj, title = "איפוס הסיסמה שלכם ב-Baita", f"שלום {first},"
+            ps = ["קיבלנו בקשה לאפס את הסיסמה של חשבון ה-Baita שלכם.", "הקישור תקף לשעה אחת."]
+            btn, foot = "בחירת סיסמה חדשה ←", "לא ביקשתם? אפשר להתעלם מהמייל הזה, הסיסמה שלכם לא תשתנה."
+        else:
+            subj, title = "Reset your Baita password", f"Hi {first},"
+            ps = ["We received a request to reset the password of your Baita account.", "This link is valid for one hour."]
+            btn, foot = "Choose a new password →", "Didn't ask for this? You can ignore this email, your password won't change."
+        send_email(email, subj, _email_shell(he, title, ps, btn, link, foot), f"{title}\n\n{' '.join(ps)}\n\n{link}\n\n{foot}")
+    except Exception as e:
+        print(f"Forgot error: {e}")
+    return generic
+
+@app.post("/users/reset")
+def reset_password(data: ResetData):
+    if len(data.new_password) < 8 or len(data.new_password) > 200:
+        return {"success": False, "error": "Password must be at least 8 characters"}
+    conn = get_db(); cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
+    cur.execute("SELECT user_id FROM password_resets WHERE token_hash = %s AND used = FALSE AND expires_at > NOW()",
+                (token_hash(data.token or ""),))
+    row = cur.fetchone()
+    if not row:
+        cur.close(); conn.close()
+        return {"success": False, "error": "This link has expired or was already used"}
+    cur.execute("UPDATE users SET password_hash = %s, session_token = NULL, updated_at = NOW() WHERE id = %s",
+                (hash_pwd(data.new_password), row["user_id"]))
+    cur.execute("UPDATE password_resets SET used = TRUE WHERE user_id = %s", (row["user_id"],))
+    conn.commit(); cur.close(); conn.close()
+    return {"success": True}
 
 EMAIL_RE = re.compile(r"^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$")
 
@@ -305,16 +438,17 @@ def register(user: NewUser):
         cur = conn.cursor()
         # An existing account is never overwritten: that would let anyone take it over.
         cur.execute("""
-            INSERT INTO users (id, full_name, email, whatsapp, age, role, neighborhoods, password_hash, session_token, session_expires_at, last_login_at)
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, NOW())
+            INSERT INTO users (id, full_name, email, whatsapp, age, role, neighborhoods, password_hash, session_token, session_expires_at, last_login_at, lang)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, NOW(), %s)
             ON CONFLICT (email) DO NOTHING
             RETURNING id
-        """, (uid, name, email, whatsapp, age, role, nbhd, pwd_hash, t_hash, expires))
+        """, (uid, name, email, whatsapp, age, role, nbhd, pwd_hash, t_hash, expires, user.lang if user.lang in ("en", "he") else None))
         row = cur.fetchone()
         conn.commit(); cur.close(); conn.close()
         if not row:
             return {"success": False, "error": "An account with this email already exists. Please sign in."}
-        notify_new_user({"full_name": name, "email": email, "whatsapp": whatsapp, "role": role, "age": age})
+        notify_new_user({"full_name": name, "email": email, "whatsapp": whatsapp, "role": role, "age": age,
+                         "lang": user.lang if user.lang in ("en", "he") else "en"})
         return {"success": True, "token": token, "user_id": row[0]}
     except Exception as e:
         print(f"Register error: {e}")
@@ -391,6 +525,7 @@ class UpdateUser(BaseModel):
     rooms: Optional[list] = None
     move_in: Optional[str] = None
     lang: Optional[str] = None
+    role: Optional[str] = None
 
 def auth_user(authorization):
     token = authorization.replace("Bearer ", "") if authorization else None
@@ -418,6 +553,7 @@ def update_me(data: UpdateUser, authorization: Optional[str] = Header(None)):
     if data.budget_min is not None: put("budget_min", max(0, min(data.budget_min, 200000)))
     if data.budget_max is not None: put("budget_max", max(0, min(data.budget_max, 200000)))
     if data.lang is not None and data.lang in ("en", "he"): put("lang", data.lang)
+    if data.role is not None and data.role in ("seeker", "host"): put("role", data.role)
     if data.move_in is not None:
         if data.move_in == "":
             put("move_in", None)
@@ -527,6 +663,13 @@ async def upgrade_accounts():
             ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url TEXT;
             ALTER TABLE users ADD COLUMN IF NOT EXISTS session_token TEXT;
             ALTER TABLE users ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP DEFAULT NOW();
+            CREATE TABLE IF NOT EXISTS password_resets (
+                token_hash TEXT PRIMARY KEY,
+                user_id TEXT,
+                expires_at TIMESTAMP,
+                used BOOLEAN DEFAULT FALSE,
+                created_at TIMESTAMP DEFAULT NOW()
+            );
             CREATE TABLE IF NOT EXISTS saved_listings (
                 user_id TEXT,
                 listing_id TEXT,
