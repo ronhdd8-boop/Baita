@@ -119,6 +119,14 @@ html[dir=rtl] .ltr{text-align:right}
 .photo-row{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .photo-row .av{width:84px;height:84px;font-size:30px;border-width:0}
 .danger{box-shadow:inset 0 0 0 1.5px #F3C6C0}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:18px;cursor:pointer}
+.switch b{display:block;font-size:16px;margin-bottom:4px}
+.switch span.d{color:var(--muted);font-size:14px;line-height:1.5}
+.switch input{appearance:none;-webkit-appearance:none;flex-shrink:0;width:54px;height:32px;border-radius:999px;background:var(--line);position:relative;cursor:pointer;transition:background .25s;margin:0}
+.switch input::after{content:'';position:absolute;top:4px;inset-inline-start:4px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(28,22,51,.25);transition:transform .25s var(--ease)}
+.switch input:checked{background:var(--tang)}
+.switch input:checked::after{transform:translateX(22px)}
+html[dir=rtl] .switch input:checked::after{transform:translateX(-22px)}
 .danger h3{color:var(--err)}
 
 /* empty states */
@@ -315,6 +323,9 @@ html[dir=rtl] .ltr{text-align:right}
           <div class="field" style="margin-bottom:0"><label for="i-lang" data-i18n="language">Language</label>
             <select id="i-lang"><option value="en">English</option><option value="he">עברית</option></select></div>
         </div>
+        <div class="card">
+          <label class="switch"><span><b data-i18n="host_t">I rent out flats</b><span class="d" data-i18n="host_d">Turn this on if you're an owner or an agent. Your space will show "My flats" instead of "My search".</span></span><input type="checkbox" id="i-host"></label>
+        </div>
         <form class="card" id="f-pwd" novalidate>
           <h3 data-i18n="chg_pwd">Change password</h3>
           <div class="row2" style="margin-top:16px">
@@ -363,7 +374,8 @@ html[dir=rtl] .ltr{text-align:right}
     saved_sub:'הדירות שסימנתם בלב, במקום אחד.', msg_sub:'השיחות שלכם עם בעלי דירות, מתווכים ומחפשים.',
     set_sub:'החשבון, השפה והאבטחה שלכם.', email:'אימייל', language:'שפה', chg_pwd:'שינוי סיסמה', cur_pwd:'סיסמה נוכחית', new_pwd:'סיסמה חדשה', update_pwd:'עדכון סיסמה',
     signout_h:'התנתקות', signout_p:'התנתקות מ-Baita במכשיר הזה.', del_h:'מחיקת החשבון', del_p:'פעולה זו מוחקת לצמיתות את הפרופיל, החיפוש וההודעות שלכם. אי אפשר לבטל אותה.',
-    del_confirm:'הקלידו את הסיסמה לאישור', del_btn:'מחיקת החשבון שלי'
+    del_confirm:'הקלידו את הסיסמה לאישור', del_btn:'מחיקת החשבון שלי',
+    host_t:'אני משכיר/ה דירות', host_d:'הפעילו אם אתם בעלי דירה או מתווכים. במרחב שלכם יופיע "הדירות שלי" במקום "החיפוש שלי".'
   };
   var TX = {
     en:{hello:'Hi {n}', since:'Member since {d}', seeker:'Seeker', host:'Host', nobio:'No bio yet. Tell owners a bit about yourself.',
@@ -374,7 +386,7 @@ html[dir=rtl] .ltr{text-align:right}
       pwd_short:'The new password needs at least 8 characters.', pwd_ok:'Password updated.', pwd_bad:'Current password is incorrect.', del_bad:'Password is incorrect.', del_need:'Type your password first.',
       saved_empty_h:'No saved flats yet', saved_empty_p:'When the app launches, tap the heart on any flat and it will appear here.',
       msg_empty_h:'No messages yet', msg_empty_p:'Conversations with owners and agents will appear here.', back:'← All conversations', type:'Write a message…', send:'Send', you:'You',
-      rooms_n:'{r} rooms', hosts_sum:'You rent out flats on Baita. At launch, you will post them in a few minutes.'},
+      welcome:'Welcome to Baita, {n}!', rooms_n:'{r} rooms', hosts_sum:'You rent out flats on Baita. At launch, you will post them in a few minutes.'},
     he:{hello:'היי {n}', since:'חברים מאז {d}', seeker:'מחפש/ת', host:'משכיר/ה', nobio:'עדיין אין תיאור. ספרו לבעלי הדירות קצת על עצמכם.',
       pct_done:'הפרופיל שלכם מלא. בעלי הדירות יאהבו אותו.', pct_left:'השלימו את הפרופיל כדי שבעלי הדירות יגידו כן מהר יותר.',
       todo_photo:'+ הוספת תמונה', todo_bio:'+ כתיבת תיאור', todo_wa:'+ הוספת וואטסאפ', todo_hoods:'+ בחירת שכונות', todo_budget:'+ הגדרת תקציב', todo_move:'+ תאריך כניסה',
@@ -383,7 +395,7 @@ html[dir=rtl] .ltr{text-align:right}
       pwd_short:'הסיסמה החדשה צריכה לפחות 8 תווים.', pwd_ok:'הסיסמה עודכנה.', pwd_bad:'הסיסמה הנוכחית שגויה.', del_bad:'הסיסמה שגויה.', del_need:'הקלידו קודם את הסיסמה.',
       saved_empty_h:'עדיין אין דירות שמורות', saved_empty_p:'כשהאפליקציה תעלה, לחצו על הלב בכל דירה והיא תופיע כאן.',
       msg_empty_h:'עדיין אין הודעות', msg_empty_p:'השיחות עם בעלי דירות ומתווכים יופיעו כאן.', back:'→ כל השיחות', type:'כתבו הודעה…', send:'שליחה', you:'את/ה',
-      rooms_n:'{r} חדרים', hosts_sum:'אתם משכירים דירות ב-Baita. בהשקה תוכלו לפרסם אותן בתוך דקות.'}
+      welcome:'ברוכים הבאים ל-Baita, {n}!', rooms_n:'{r} חדרים', hosts_sum:'אתם משכירים דירות ב-Baita. בהשקה תוכלו לפרסם אותן בתוך דקות.'}
   };
   var EN = {}, lang = 'en', me = null, tab = 'overview';
   document.querySelectorAll('[data-i18n]').forEach(function (el) { EN[el.getAttribute('data-i18n')] = el.innerHTML; });
@@ -496,6 +508,7 @@ html[dir=rtl] .ltr{text-align:right}
     document.getElementById('i-bio').value = me.bio || ''; document.getElementById('bio-n').textContent = (me.bio || '').length;
     document.getElementById('i-wa').value = me.whatsapp || '';
     document.getElementById('i-email').value = me.email || '';
+    document.getElementById('i-host').checked = host;
     document.getElementById('i-bmin').value = me.budget_min || '';
     document.getElementById('i-bmax').value = me.budget_max || '';
     document.getElementById('i-move').value = me.move_in || '';
@@ -560,6 +573,13 @@ html[dir=rtl] .ltr{text-align:right}
   }
   document.getElementById('rm-photo').addEventListener('click', function () {
     api('/users/me', { method: 'PUT', body: { avatar_url: '' } }).then(function (d) { if (d.success) { me.avatar_url = null; render(); toast(T('saved_ok')); } });
+  });
+
+  document.getElementById('i-host').addEventListener('change', function (e) {
+    var role = e.target.checked ? 'host' : 'seeker';
+    api('/users/me', { method: 'PUT', body: { role: role } }).then(function (d) {
+      if (d.success) { me.role = role; render(); toast(T('saved_ok')); } else { e.target.checked = !e.target.checked; toast(T('err')); }
+    }).catch(function () { e.target.checked = !e.target.checked; toast(T('conn')); });
   });
 
   /* ── password, delete, logout ── */
@@ -664,6 +684,8 @@ html[dir=rtl] .ltr{text-align:right}
     var h = (location.hash || '').slice(1);
     if (['overview', 'profile', 'search', 'saved', 'messages', 'settings'].indexOf(h) > -1) openTab(h);
     refreshUnread();
+    var w = null; try { w = localStorage.getItem('baita_welcome'); localStorage.removeItem('baita_welcome'); } catch (x) {}
+    if (w) setTimeout(function () { toast(T('welcome').replace('{n}', (me.full_name || '').split(' ')[0])); }, 400);
   }).catch(function (e) {
     if (e.message !== 'auth') document.getElementById('loading').innerHTML = '<p style="text-align:center;color:var(--muted)">Connection error. <a href="">Retry</a></p>';
   });
