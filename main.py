@@ -14,6 +14,7 @@ import re
 import json
 import threading
 import urllib.request
+import urllib.error
 from datetime import date, datetime, timedelta
 
 app = FastAPI()
@@ -260,8 +261,15 @@ class NewUser(BaseModel):
 #   Telegram (instant phone alert): TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID
 #   Email via Resend:               RESEND_API_KEY + ADMIN_EMAIL (+ ALERT_FROM, e.g. "Baita <alerts@baitaa.com>")
 def _post_json(url, payload, headers):
-    req = urllib.request.Request(url, data=json.dumps(payload).encode(), headers={"Content-Type": "application/json", **headers}, method="POST")
-    urllib.request.urlopen(req, timeout=10).read()
+    # A real User-Agent: some email APIs block Python's default one
+    req = urllib.request.Request(url, data=json.dumps(payload).encode(),
+                                 headers={"Content-Type": "application/json", "User-Agent": "Baita/1.0 (+https://baitaa.com)", **headers},
+                                 method="POST")
+    try:
+        urllib.request.urlopen(req, timeout=15).read()
+    except urllib.error.HTTPError as e:
+        # Print the provider's own explanation (e.g. "domain not verified") in the Render logs
+        raise RuntimeError(f"HTTP {e.code}: {e.read().decode(errors='ignore')[:300]}")
 
 SITE_URL = os.environ.get("SITE_URL", "https://baitaa.com")
 
@@ -309,6 +317,8 @@ def notify_new_user(u):
             try: _post_json(f"https://api.telegram.org/bot{tg_token}/sendMessage", {"chat_id": tg_chat, "text": text}, {})
             except Exception as e: print(f"Telegram alert failed: {e}")
         rk, to = os.environ.get("RESEND_API_KEY"), os.environ.get("ADMIN_EMAIL")
+        if not (rk and to):
+            print(f"Admin email not sent: RESEND_API_KEY {'set' if rk else 'missing'}, ADMIN_EMAIL {'set' if to else 'missing'}")
         if rk and to:
             try: _post_json("https://api.resend.com/emails", {
                     "from": os.environ.get("MAIL_FROM", "Baita <hello@baitaa.com>"), "to": [to],
@@ -329,6 +339,7 @@ def send_email(to, subject, html, text):
     if os.environ.get("DEBUG_EMAILS") == "1":
         print(f"[DEBUG EMAIL] to={to} subject={subject}\n{text}")
     if not rk:
+        print("Email not sent: RESEND_API_KEY is not set on the server")
         return False
     _post_json("https://api.resend.com/emails", {
         "from": os.environ.get("MAIL_FROM", "Baita <hello@baitaa.com>"), "to": [to],
@@ -763,6 +774,23 @@ def admin_waitlist(x_admin_secret: Optional[str] = Header(None), limit: int = 50
     rows = [_clean(r) for r in cur.fetchall()]
     cur.close(); conn.close()
     return {"waitlist": rows}
+
+@app.get("/admin/email-test")
+def admin_email_test(x_admin_secret: Optional[str] = Header(None)):
+    """Sends one test email to ADMIN_EMAIL right now and says exactly what happened."""
+    check_admin(x_admin_secret)
+    rk, to = os.environ.get("RESEND_API_KEY"), os.environ.get("ADMIN_EMAIL")
+    sender = os.environ.get("MAIL_FROM", "Baita <hello@baitaa.com>")
+    cfg = {"RESEND_API_KEY": "set" if rk else "missing", "ADMIN_EMAIL": to or "missing", "MAIL_FROM": sender}
+    if not rk or not to:
+        return {"ok": False, "config": cfg, "error": "Missing variable on Render: " + ", ".join(k for k in ("RESEND_API_KEY", "ADMIN_EMAIL") if cfg[k] == "missing")}
+    try:
+        _post_json("https://api.resend.com/emails", {"from": sender, "to": [to],
+                   "subject": "Baita test email", "text": "If you can read this, Baita emails work."},
+                   {"Authorization": f"Bearer {rk}"})
+        return {"ok": True, "config": cfg}
+    except Exception as e:
+        return {"ok": False, "config": cfg, "error": str(e)[:400]}
 
 def _safe_count(cur, conn, sql, problems):
     try:
