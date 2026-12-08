@@ -155,6 +155,7 @@ tr.fresh{animation:fresh 2.5s ease}
         <input class="inp" id="q" type="search" placeholder="Search name, email, phone…" aria-label="Search accounts">
         <select id="role" aria-label="Filter by role"><option value="">All roles</option><option value="seeker">Seekers</option><option value="host">Hosts</option></select>
         <button class="btn btn-line" id="seen">Mark all as seen</button>
+        <button class="btn btn-line" id="mailtest">Test emails</button>
         <button class="btn btn-ink" id="csv">Export CSV</button>
       </div>
     </div>
@@ -346,6 +347,16 @@ tr.fresh{animation:fresh 2.5s ease}
       var a = document.createElement('a'); a.href = URL.createObjectURL(b);
       a.download = 'baita-accounts-' + new Date().toISOString().slice(0, 10) + '.csv'; document.body.appendChild(a); a.click(); a.remove();
     });
+  });
+  /* ── email check: sends one test email to ADMIN_EMAIL and shows the exact answer ── */
+  document.getElementById('mailtest').addEventListener('click', function () {
+    toast('Sending test email…', '');
+    api('/admin/email-test').then(function (r) { return r.json(); }).then(function (d) {
+      if (d.ok) toast('Test email sent ✓', 'Check ' + d.config.ADMIN_EMAIL + ' (and spam).');
+      else { var t = document.createElement('div'); t.className = 'toast'; t.style.maxWidth = '520px';
+        t.innerHTML = '<b>Email failed</b>' + esc(d.error) + '<br><small>Key: ' + esc(d.config.RESEND_API_KEY) + ' · To: ' + esc(d.config.ADMIN_EMAIL) + ' · From: ' + esc(d.config.MAIL_FROM) + '</small>';
+        document.getElementById('toasts').appendChild(t); setTimeout(function () { t.remove(); }, 30000); }
+    }).catch(function (e) { toast('Test failed', e.message); });
   });
   document.getElementById('refresh').addEventListener('click', function () { loadStats(); loadUsers(); loadWaitlist(); });
 
