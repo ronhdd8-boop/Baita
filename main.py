@@ -3,6 +3,7 @@ from fastapi.responses import Response
 from fastapi.middleware.cors import CORSMiddleware
 import psycopg2
 import psycopg2.extras
+from html import escape as html_escape
 import os
 from typing import Optional
 from pydantic import BaseModel
@@ -16,6 +17,8 @@ import threading
 import urllib.request
 import urllib.error
 from datetime import date, datetime, timedelta
+import engine
+import listings_api
 
 app = FastAPI()
 
@@ -37,7 +40,8 @@ async def security_headers(request: Request, call_next):
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-    response.headers["Cache-Control"] = "no-store"
+    if "cache-control" not in response.headers:
+        response.headers["Cache-Control"] = "no-store"
     return response
 
 DATABASE_URL = os.environ.get("DATABASE_URL")
@@ -105,6 +109,13 @@ async def startup():
         print("DB connected")
     except Exception as e:
         print(f"DB error: {e}")
+    try:
+        engine.migrate()   # listings, photos, alerts, push tokens
+    except Exception as e:
+        print(f"Engine migration error: {e}")
+
+# The app's API: listings, posting, photos, alerts (listings_api.py)
+app.include_router(listings_api.router)
 
 PBKDF2_ITERATIONS = 310000
 
@@ -274,36 +285,113 @@ def _post_json(url, payload, headers):
 SITE_URL = os.environ.get("SITE_URL", "https://baitaa.com")
 
 def _welcome_email(u):
-    """Branded welcome email, in Hebrew or English."""
-    import html as _h
-    first = _h.escape((u.get("full_name") or "").split(" ")[0])
+    """Branded welcome email, Hebrew or English: the poster, a boarding-pass member ticket, a bento of next steps.
+    Tables and inline styles so it holds up in Gmail, Outlook and Apple Mail; tiles stack on phones."""
+    raw = (u.get("full_name") or "").strip()[:60]
+    first_raw = raw.split(" ")[0] if raw else ""
+    name, first = html_escape(raw or "Baita member"), html_escape(first_raw)
     he = u.get("lang") == "he"
-    t = {
-        "subject": f"ברוכים הבאים ל-Baita, {first}" if he else f"Welcome to Baita, {first}",
-        "title": f"ברוכים הבאים, {first}." if he else f"Welcome, {first}.",
-        "p1": "החשבון שלכם ב-Baita מוכן." if he else "Your Baita account is ready.",
-        "p2": ("האפליקציה מגיעה בקרוב לתל אביב. בינתיים, מלאו את הפרופיל והחיפוש שלכם, וההתראות יתחילו ביום ההשקה."
-               if he else "The app is coming to Tel Aviv soon. Meanwhile, fill in your profile and your search: your alerts start on launch day."),
-        "btn": "למרחב שלי" if he else "Go to my space",
-        "foot": "קיבלתם את המייל הזה כי נוצר חשבון Baita עם הכתובת הזו. לא אתם? השיבו למייל הזה." if he
-                else "You received this email because a Baita account was created with this address. Not you? Just reply to this email.",
-    }
-    d = "rtl" if he else "ltr"
-    a = "right" if he else "left"
-    html = f"""<!doctype html><html lang="{'he' if he else 'en'}" dir="{d}"><body style="margin:0;background:#FFF4E8;font-family:Arial,Helvetica,sans-serif;color:#1C1633">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFF4E8;padding:32px 12px"><tr><td align="center">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
-<tr><td dir="ltr" style="text-align:{a};font-size:30px;font-weight:800;letter-spacing:-1.5px;padding:0 8px 20px">baita<span style="color:#FF5A1F">.</span></td></tr>
-<tr><td style="background:#FF5A1F;border-radius:28px 28px 0 0;height:120px;font-size:0;line-height:0">&nbsp;</td></tr>
-<tr><td dir="{d}" style="background:#FFFFFF;border-radius:0 0 28px 28px;padding:36px 32px;text-align:{a}">
-<h1 style="margin:0 0 16px;font-size:40px;line-height:1;letter-spacing:-1.5px">{t['title']}</h1>
-<p style="margin:0 0 10px;font-size:17px;line-height:1.55">{t['p1']}</p>
-<p style="margin:0 0 28px;font-size:17px;line-height:1.55;color:#4A4360">{t['p2']}</p>
-<a href="{SITE_URL}/account.html" style="display:inline-block;background:#1C1633;color:#FFF4E8;text-decoration:none;font-weight:700;font-size:16px;padding:16px 28px;border-radius:999px">{t['btn']} {'←' if he else '→'}</a>
+    n = u.get("member_no")
+    no = f"{int(n):04d}" if isinstance(n, int) and n > 0 else "0001"
+    now = datetime.utcnow()
+    since = f"{now.day:02d}.{now.month:02d}.{str(now.year)[2:]}"
+    if he:
+        t = {"subject": f"{first_raw}, ברוכים הבאים הביתה 🧡" if first_raw else "ברוכים הבאים הביתה 🧡",
+             "pre": "אתם בפנים. הכרטיס שלכם מחכה.",
+             "h": "אתם בפנים.", "p": "כל הדירות של תל אביב, באפליקציה אחת. ביום ההשקה, אתם עוברים ראשונים.",
+             "pass": "כרטיס עלייה", "early": "גישה מוקדמת", "from": "מ", "to": "אל", "fromv": "חיפוש דירה", "tov": "הביתה",
+             "c1": "נוסע/ת", "c2": "מספר", "c3": "הונפק",
+             "s1": ("01", "הפרופיל שלכם", "תקציב, חדרים, תאריך כניסה."),
+             "s2": ("02", "השכונות שלכם", ["פלורנטין", "יפו", "לב העיר", "+3"]),
+             "s3": ("03", "יום ההשקה.", "ההתראות שלכם יוצאות לדרך, לפני כולם."),
+             "btn": "להשלמת הפרופיל", "bye": "נתראה בתל אביב.", "team": "צוות Baita",
+             "foot": "קיבלתם את המייל כי נוצר חשבון Baita עם הכתובת הזו. לא אתם? פשוט השיבו למייל."}
+    else:
+        t = {"subject": f"Welcome home, {first_raw} 🧡" if first_raw else "Welcome home 🧡",
+             "pre": "You're in. Your pass is inside.",
+             "h": "You're in.", "p": "Every flat in Tel Aviv, in one app. On launch day, you board first.",
+             "pass": "Boarding pass", "early": "Early access", "from": "From", "to": "To", "fromv": "Flat hunt", "tov": "Home",
+             "c1": "Passenger", "c2": "Nº", "c3": "Issued",
+             "s1": ("01", "Your profile", "Budget, rooms, move-in date."),
+             "s2": ("02", "Your shchunot", ["Florentin", "Jaffa", "Lev Ha'ir", "+3"]),
+             "s3": ("03", "Launch day.", "Your alerts go live, before everyone else."),
+             "btn": "Finish my profile", "bye": "See you in Tel Aviv.", "team": "The Baita team",
+             "foot": "You received this email because a Baita account was created with this address. Not you? Just reply."}
+    d, a, o = ("rtl", "right", "left") if he else ("ltr", "left", "right")
+    arrow = "←" if he else "→"
+    D = "Rubik,'Arial Black',Arial,sans-serif" if he else "'Bricolage Grotesque','Arial Black',Arial,sans-serif"
+    DL = "'Bricolage Grotesque','Arial Black',Arial,sans-serif"
+    S = "Rubik,Arial,Helvetica,sans-serif" if he else "Arial,Helvetica,sans-serif"
+    ls = (lambda v: "0" if he else v)
+    lab = lambda txt, col="#1C1633", op=".6": f'<div style="font-family:{S};font-size:11px;font-weight:700;letter-spacing:{ls("1.6px")};text-transform:uppercase;color:{col};opacity:{op}">{txt}</div>'
+    big = lambda txt, size, col="#1C1633", fam=None: f'<div style="font-family:{fam or D};font-weight:800;font-size:{size}px;line-height:1;letter-spacing:{ls("-" + str(round(size / 28, 1)) + "px")};color:{col};margin-top:6px">{txt}</div>'
+    chips = "".join(f'<span style="display:inline-block;margin:0 0 6px {"0" if he else "0"};{"margin-left" if he else "margin-right"}:6px;padding:7px 13px;border-radius:999px;background:{"#1C1633" if i < 2 else "#F3EADF"};color:{"#FFF4E8" if i < 2 else "#1C1633"};font-family:{S};font-size:13px;font-weight:700">{c}</span>' for i, c in enumerate(t["s2"][2]))
+    gap = '<tr><td style="height:10px;font-size:0;line-height:0">&nbsp;</td></tr>'
+    html = f"""<!doctype html><html lang="{'he' if he else 'en'}" dir="{d}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light"><title>{t['subject']}</title>
+<style>@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Rubik:wght@500;700;800&display=swap');
+@media (max-width:540px){{ .col{{display:block!important;width:auto!important;padding:0 0 10px 0!important}} .px{{padding-left:22px!important;padding-right:22px!important}} .stub{{display:block!important;width:auto!important;border-left:0!important;border-right:0!important;border-top:2px dashed #FFF4E8!important}} .tk{{display:block!important;width:auto!important}} .tile{{height:auto!important}} .hx{{font-size:44px!important}} }}</style></head>
+<body style="margin:0;padding:0;background:#FFF4E8;color:#1C1633;-webkit-text-size-adjust:100%">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">{t['pre']}&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFF4E8"><tr><td align="center" style="padding:26px 10px 44px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">
+
+<tr><td style="padding:0 6px 18px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" dir="ltr"><tr>
+<td align="left"><a href="{SITE_URL}" style="text-decoration:none"><img src="{SITE_URL}/email-logo.png" width="86" alt="baita." style="display:block;border:0;width:86px;height:auto;font-family:Arial,sans-serif;font-weight:800;font-size:26px;color:#1C1633"></a></td>
+<td align="right"><span style="display:inline-block;padding:7px 12px;border:1.5px solid #1C1633;border-radius:999px;font-family:'Courier New',Courier,monospace;font-size:12px;font-weight:700;letter-spacing:1px;color:#1C1633">Nº {no}</span></td></tr></table></td></tr>
+
+<tr><td style="background:#1C1633;border-radius:28px;font-size:0;line-height:0"><a href="{SITE_URL}"><img src="{SITE_URL}/email-hero-{'he' if he else 'en'}.png" width="600" alt="{'ברוכים הבאים הביתה.' if he else 'Welcome home.'}" style="display:block;width:100%;max-width:600px;height:auto;border:0;border-radius:28px;font-family:Arial,sans-serif;font-size:40px;font-weight:800;color:#FFF4E8;line-height:1.1"></a></td></tr>
+
+<tr><td class="px" dir="{d}" style="padding:34px 14px 26px;text-align:{a}">
+<div class="hx" style="font-family:{D};font-weight:800;font-size:56px;line-height:.95;letter-spacing:{ls('-2.5px')};color:#1C1633">{t['h']}</div>
+<p style="margin:14px 0 0;font-family:{S};font-size:18px;line-height:1.5;color:#4A4360;max-width:440px">{t['p']}</p></td></tr>
+
+<tr><td style="background:#FF5A1F;border-radius:28px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" dir="{d}"><tr>
+<td class="tk" valign="top" style="padding:24px 26px 26px;text-align:{a}">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" dir="{d}"><tr><td style="text-align:{a}">{lab(t['pass'] + ' · ' + t['early'], '#1C1633', '.75')}</td>
+<td style="text-align:{o}" width="30"><img src="{SITE_URL}/email-mark.png" width="26" alt="" style="display:inline-block;width:26px;height:auto;border:0"></td></tr></table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" dir="{d}" style="margin-top:22px"><tr>
+<td valign="bottom" style="text-align:{a}">{lab(t['from'])}{big(t['fromv'], 26)}</td>
+<td valign="bottom" align="center" style="font-family:{DL};font-weight:800;font-size:26px;color:#1C1633;padding:0 10px">{'←' if he else '→'}</td>
+<td valign="bottom" style="text-align:{o}">{lab(t['to'])}{big(t['tov'], 26, '#FFF4E8')}</td></tr></table>
+<div style="height:2px;background:#1C1633;opacity:.15;margin:20px 0 16px;font-size:0;line-height:0">&nbsp;</div>
+{lab(t['c1'])}{big(name, 24)}
+</td>
+<td class="stub" width="150" valign="top" style="width:150px;padding:24px 22px;border-{'left' if not he else 'right'}:2px dashed #FFF4E8;text-align:{a}">
+{lab(t['c2'])}{big(no, 34, '#1C1633', DL)}
+<div style="height:16px;font-size:0;line-height:0">&nbsp;</div>
+{lab(t['c3'])}{big(since, 18, '#1C1633', DL)}
+<div style="height:16px;font-size:0;line-height:0">&nbsp;</div>
+<div dir="ltr" style="font-family:'Courier New',Courier,monospace;font-size:18px;letter-spacing:-2px;color:#1C1633;line-height:1;white-space:nowrap;overflow:hidden">|||‖||‖|||‖|</div>
+</td></tr></table></td></tr>
+{gap}
+<tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0" dir="{d}"><tr>
+<td class="col" width="50%" valign="top" style="width:50%;padding-{o}:5px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFC83D;border-radius:28px"><tr><td dir="{d}" style="padding:24px 24px 26px;text-align:{a};height:150px" valign="top" class="tile">
+<div style="font-family:{DL};font-weight:800;font-size:15px;color:#1C1633">{t['s1'][0]}</div>
+{big(t['s1'][1], 26)}<div style="font-family:{S};font-size:15px;line-height:1.45;color:#1C1633;opacity:.75;margin-top:8px">{t['s1'][2]}</div></td></tr></table></td>
+<td class="col" width="50%" valign="top" style="width:50%;padding-{a}:5px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFFFFF;border-radius:28px"><tr><td dir="{d}" style="padding:24px 24px 20px;text-align:{a};height:156px" valign="top" class="tile">
+<div style="font-family:{DL};font-weight:800;font-size:15px;color:#FF5A1F">{t['s2'][0]}</div>
+{big(t['s2'][1], 26)}<div style="margin-top:12px">{chips}</div></td></tr></table></td>
+</tr></table></td></tr>
+{gap}
+<tr><td style="background:#1C1633;border-radius:28px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td class="px" dir="{d}" style="padding:30px 30px 30px;text-align:{a}">
+<div style="font-family:{DL};font-weight:800;font-size:15px;color:#FFC83D">{t['s3'][0]}</div>
+<div class="hx" style="font-family:{D};font-weight:800;font-size:48px;line-height:.95;letter-spacing:{ls('-2px')};color:#FFF4E8;margin-top:8px">{t['s3'][1]}</div>
+<div style="font-family:{S};font-size:16px;line-height:1.5;color:#CFC8E6;margin:10px 0 24px">{t['s3'][2]}</div>
+<table role="presentation" cellpadding="0" cellspacing="0" align="{a}"><tr><td style="border-radius:999px;background:#FF5A1F">
+<a href="{SITE_URL}/account.html" style="display:inline-block;padding:16px 26px;font-family:{S};font-size:16px;font-weight:700;color:#1C1633;text-decoration:none;border-radius:999px">{t['btn']} {arrow}</a></td></tr></table>
+</td></tr></table></td></tr>
+
+<tr><td class="px" dir="{d}" style="padding:34px 14px 0;text-align:{a}">
+<div style="font-family:{D};font-weight:800;font-size:28px;line-height:1;letter-spacing:{ls('-1px')};color:#1C1633">{t['bye']}</div>
+<div style="font-family:{S};font-size:15px;color:#6B6480;margin-top:6px">— {t['team']}</div>
+<div style="margin-top:26px"><a href="https://www.instagram.com/baita.il/" style="display:inline-block;padding:9px 15px;border-radius:999px;background:#1C1633;color:#FFF4E8;font-family:{S};font-size:13px;font-weight:700;text-decoration:none"><span dir="ltr">@baita.il</span></a>&nbsp;
+<a href="{SITE_URL}" style="display:inline-block;padding:8px 14px;border-radius:999px;border:1.5px solid #1C1633;color:#1C1633;font-family:{S};font-size:13px;font-weight:700;text-decoration:none">baitaa.com</a></div>
+<div style="font-family:{S};font-size:12px;line-height:1.6;color:#8A8399;margin-top:22px">{t['foot']}<br>© {now.year} Baita · Tel Aviv</div>
 </td></tr>
-<tr><td dir="{d}" style="padding:22px 8px;font-size:12px;line-height:1.5;color:#4A4360;text-align:{a}">{t['foot']}<br>© 2026 Baita · Tel Aviv · <a href="{SITE_URL}" style="color:#4A4360">baitaa.com</a></td></tr>
 </table></td></tr></table></body></html>"""
-    text = f"{t['title']}\n\n{t['p1']}\n{t['p2']}\n\n{SITE_URL}/account.html\n\n{t['foot']}"
+    text = (f"{t['h']}\n{t['p']}\n\n{t['pass']} · {t['c1']}: {raw} · {t['c2']} {no} · {t['c3']} {since}\n\n"
+            f"{t['s1'][0]} {t['s1'][1]} - {t['s1'][2]}\n{t['s2'][0]} {t['s2'][1]}\n{t['s3'][0]} {t['s3'][1]} {t['s3'][2]}\n\n"
+            f"{t['btn']}: {SITE_URL}/account.html\n\n{t['bye']}\n— {t['team']}\n\nInstagram: https://www.instagram.com/baita.il/\n\n{t['foot']}")
     return t["subject"], html, text
 
 def notify_new_user(u):
@@ -455,11 +543,18 @@ def register(user: NewUser):
             RETURNING id
         """, (uid, name, email, whatsapp, age, role, nbhd, pwd_hash, t_hash, expires, user.lang if user.lang in ("en", "he") else None))
         row = cur.fetchone()
+        member_no = None
+        if row:
+            try:
+                cur.execute("SELECT COUNT(*) FROM users")
+                member_no = cur.fetchone()[0]
+            except Exception:
+                conn.rollback()
         conn.commit(); cur.close(); conn.close()
         if not row:
             return {"success": False, "error": "An account with this email already exists. Please sign in."}
         notify_new_user({"full_name": name, "email": email, "whatsapp": whatsapp, "role": role, "age": age,
-                         "lang": user.lang if user.lang in ("en", "he") else "en"})
+                         "lang": user.lang if user.lang in ("en", "he") else "en", "member_no": member_no})
         return {"success": True, "token": token, "user_id": row[0]}
     except Exception as e:
         print(f"Register error: {e}")
@@ -893,6 +988,26 @@ def admin_users_csv(x_admin_secret: Optional[str] = Header(None)):
     for r in rows: w.writerow(r)
     return Response("\ufeff" + buf.getvalue(), media_type="text/csv",
                     headers={"Content-Disposition": "attachment; filename=baita-users.csv"})
+
+@app.get("/admin/scraper")
+def admin_scraper(x_admin_secret: Optional[str] = Header(None)):
+    """How the listings import is doing: last runs per source, and counts."""
+    check_admin(x_admin_secret)
+    conn = get_db(); cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
+    out = {}
+    try:
+        cur.execute("SELECT source, ok, fetched, new_count, error, at FROM scraper_runs ORDER BY at DESC LIMIT 30")
+        out["runs"] = [dict(r, at=r["at"].isoformat() + "Z") for r in cur.fetchall()]
+        cur.execute("""SELECT source, COUNT(*) FILTER (WHERE is_active) AS active, COUNT(*) AS total,
+                       COUNT(*) FILTER (WHERE first_seen_at > NOW() - INTERVAL '24 hours') AS last_24h
+                       FROM listings GROUP BY source ORDER BY active DESC""")
+        out["sources"] = [dict(r) for r in cur.fetchall()]
+        cur.execute("SELECT COUNT(*) AS c FROM push_tokens"); out["phones"] = cur.fetchone()["c"]
+        cur.execute("SELECT COUNT(*) AS c FROM alert_log WHERE sent_at > NOW() - INTERVAL '24 hours'"); out["alerts_24h"] = cur.fetchone()["c"]
+    except Exception as e:
+        out["error"] = str(e)[:300]
+    cur.close(); conn.close()
+    return out
 
 @app.get("/admin/listings")
 def admin_listings(x_admin_secret: Optional[str] = Header(None), limit: int = 100, offset: int = 0):
