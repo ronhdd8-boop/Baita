@@ -458,3 +458,32 @@ def my_matches(authorization: Optional[str] = Header(None), limit: int = Query(3
     rows = [dict(r) for r in cur.fetchall()]; cur.close(); conn.close()
     fit = [r for r in rows if engine.matches(me, r)]
     return {"total": len(fit), "listings": [_card(r) for r in fit[offset:offset + limit]]}
+
+
+# ── SAVED FLATS ─────────────────────────────────────────────────────────
+@router.get("/me/saved")
+def my_saved(authorization: Optional[str] = Header(None)):
+    me = member(authorization)
+    conn = engine.get_db(); cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
+    cur.execute("""SELECT l.* FROM saved_listings s JOIN listings l ON l.id = s.listing_id
+                   WHERE s.user_id = %s ORDER BY s.created_at DESC LIMIT 300""", (me["id"],))
+    rows = cur.fetchall(); cur.close(); conn.close()
+    return {"ids": [r["id"] for r in rows], "listings": [dict(_card(dict(r)), is_active=r["is_active"]) for r in rows]}
+
+
+@router.post("/me/saved/{lid}")
+def save(lid: str, authorization: Optional[str] = Header(None)):
+    me = member(authorization)
+    conn = engine.get_db(); cur = conn.cursor()
+    cur.execute("INSERT INTO saved_listings (user_id, listing_id) VALUES (%s, %s) ON CONFLICT DO NOTHING", (me["id"], lid[:64]))
+    conn.commit(); cur.close(); conn.close()
+    return {"success": True}
+
+
+@router.delete("/me/saved/{lid}")
+def unsave(lid: str, authorization: Optional[str] = Header(None)):
+    me = member(authorization)
+    conn = engine.get_db(); cur = conn.cursor()
+    cur.execute("DELETE FROM saved_listings WHERE user_id = %s AND listing_id = %s", (me["id"], lid[:64]))
+    conn.commit(); cur.close(); conn.close()
+    return {"success": True}
