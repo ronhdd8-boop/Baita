@@ -92,7 +92,9 @@ MIGRATIONS = [
     "ALTER TABLE listings ADD COLUMN IF NOT EXISTS balcony BOOLEAN",
     "ALTER TABLE listings ADD COLUMN IF NOT EXISTS parking BOOLEAN",
     "ALTER TABLE listings ADD COLUMN IF NOT EXISTS elevator BOOLEAN",
-    "ALTER TABLE listings ADD COLUMN IF NOT EXISTS mamad BOOLEAN",
+    "ALTER TABLE listings ADD COLUMN IF NOT EXISTS mamad BOOLEAN",      # safe room in the flat
+    "ALTER TABLE listings ADD COLUMN IF NOT EXISTS mamak BOOLEAN",      # safe room on the floor
+    "ALTER TABLE listings ADD COLUMN IF NOT EXISTS miklat BOOLEAN",     # shelter in the building
     "ALTER TABLE listings ADD COLUMN IF NOT EXISTS owner_id TEXT",            # set when a member posted it on Baita
     "ALTER TABLE listings ADD COLUMN IF NOT EXISTS contact_name TEXT",
     "ALTER TABLE listings ADD COLUMN IF NOT EXISTS contact_phone TEXT",
@@ -108,6 +110,10 @@ MIGRATIONS = [
        mime TEXT, data BYTEA, created_at TIMESTAMP DEFAULT NOW())""",
     "CREATE INDEX IF NOT EXISTS listing_photos_l_idx ON listing_photos (listing_id)",
     "ALTER TABLE users ADD COLUMN IF NOT EXISTS alerts_on BOOLEAN DEFAULT TRUE",
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS baiter_plan TEXT",            # 'owner' or 'agent' once premium
+    "ALTER TABLE listings ADD COLUMN IF NOT EXISTS views INTEGER DEFAULT 0",
+    "ALTER TABLE listings ADD COLUMN IF NOT EXISTS contacts INTEGER DEFAULT 0",
+    """CREATE TABLE IF NOT EXISTS baiter_requests (user_id TEXT PRIMARY KEY, plan TEXT, created_at TIMESTAMP DEFAULT NOW())""",
     "ALTER TABLE users ADD COLUMN IF NOT EXISTS neighborhoods TEXT",
     "ALTER TABLE users ADD COLUMN IF NOT EXISTS budget_min INTEGER",
     "ALTER TABLE users ADD COLUMN IF NOT EXISTS budget_max INTEGER",
@@ -154,14 +160,14 @@ def upsert_listing(cur, l):
     if row is None:
         cur.execute("""
             INSERT INTO listings (id, title, neighborhood, hood, street, city, rooms, floor, sqm, price, source, url, description,
-                                  lat, lng, images, available_from, furnished, pets, balcony, parking, elevator, mamad,
+                                  lat, lng, images, available_from, furnished, pets, balcony, parking, elevator, mamad, mamak, miklat,
                                   is_agent, contact_name, contact_phone, owner_id, is_active, first_seen_at, last_seen_at, alerted)
-            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,TRUE,NOW(),NOW(),FALSE)
+            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,TRUE,NOW(),NOW(),FALSE)
         """, (l["id"], l.get("title"), l.get("neighborhood"), l.get("hood") or canonical_hood(l.get("neighborhood"), l.get("street")),
               l.get("street"), l.get("city") or "Tel Aviv", l.get("rooms"), l.get("floor"), l.get("sqm"), l.get("price"),
               l.get("source"), l.get("url"), (l.get("description") or "")[:4000], l.get("lat"), l.get("lng"), imgs,
               l.get("available_from"), l.get("furnished"), l.get("pets"), l.get("balcony"), l.get("parking"),
-              l.get("elevator"), l.get("mamad"), l.get("is_agent"), l.get("contact_name"), l.get("contact_phone"),
+              l.get("elevator"), l.get("mamad"), l.get("mamak"), l.get("miklat"), l.get("is_agent"), l.get("contact_name"), l.get("contact_phone"),
               l.get("owner_id")))
         return "new"
     old_price = row[0]
