@@ -20,6 +20,7 @@ import engine
 
 router = APIRouter(prefix="/v1")
 PUBLIC_API_URL = os.environ.get("PUBLIC_API_URL", "https://baita.onrender.com").rstrip("/")
+FREE_ACTIVE = 2   # flats a free poster can have online at once; Baiters have no limit
 
 
 # ── WHO IS CALLING ──────────────────────────────────────────────────────
@@ -30,7 +31,7 @@ def member(authorization: Optional[str], required=True):
         try:
             conn = engine.get_db(); cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
             cur.execute("""SELECT id, full_name, email, whatsapp, role, lang, neighborhoods, budget_min, budget_max, rooms, move_in,
-                                  COALESCE(alerts_on, TRUE) AS alerts_on
+                                  COALESCE(alerts_on, TRUE) AS alerts_on, baiter_plan
                            FROM users WHERE session_token = %s AND (session_expires_at IS NULL OR session_expires_at > NOW())""",
                         (hashlib.sha256(token.encode()).hexdigest(),))
             row = cur.fetchone(); cur.close(); conn.close()
@@ -54,8 +55,9 @@ def _card(r, full=False):
         "price": r.get("price"), "price_drop_from": r.get("price_drop_from"), "source": r.get("source"),
         "images": imgs[:12] if full else imgs[:1], "lat": r.get("lat"), "lng": r.get("lng"),
         "available_from": r["available_from"].isoformat() if r.get("available_from") else None,
-        "features": {k: r.get(k) for k in ("furnished", "pets", "balcony", "parking", "elevator", "mamad") if r.get(k) is not None},
+        "features": {k: r.get(k) for k in ("furnished", "pets", "balcony", "parking", "elevator", "mamad", "mamak", "miklat") if r.get(k) is not None},
         "is_agent": bool(r.get("is_agent")), "posted_on_baita": bool(r.get("owner_id")),
+        "by_baiter": bool(r.get("by_baiter")),
         "first_seen_at": (r.get("first_seen_at") or r.get("created_at")).isoformat() + "Z" if (r.get("first_seen_at") or r.get("created_at")) else None,
     }
     if full:
@@ -72,7 +74,8 @@ def neighborhoods():
 
 @router.get("/listings")
 def list_listings(hoods: Optional[str] = None, min_price: Optional[int] = None, max_price: Optional[int] = None,
-                  rooms_min: Optional[float] = None, rooms_max: Optional[float] = None,
+                  rooms_min: Optional[float] = None, rooms_max: Optional[float] = None, rooms: Optional[str] = None,
+                  shelter: Optional[str] = None, available_by: Optional[str] = None,
                   furnished: Optional[bool] = None, pets: Optional[bool] = None, balcony: Optional[bool] = None,
                   parking: Optional[bool] = None, elevator: Optional[bool] = None, mamad: Optional[bool] = None,
                   no_agents: Optional[bool] = None, since: Optional[str] = None,
@@ -88,6 +91,25 @@ def list_listings(hoods: Optional[str] = None, min_price: Optional[int] = None, 
     for k, v in (("furnished", furnished), ("pets", pets), ("balcony", balcony), ("parking", parking), ("elevator", elevator), ("mamad", mamad)):
         if v: q.append(f"{k} = TRUE")
     if no_agents: q.append("COALESCE(is_agent, FALSE) = FALSE")
+    if rooms:   # exact picks like "2,2.5,3" and "5+"
+        ors = []
+        for r in rooms.split(",")[:10]:
+            try:
+                if r.endswith("+"): ors.append("rooms >= %s"); p.append(float(r[:-1]))
+                else: ors.append("rooms = %s"); p.append(float(r))
+            except ValueError:
+                pass
+        if ors: q.append("(" + " OR ".join(ors) + ")")
+    if shelter:  # any of: mamad (in the flat), mamak (on the floor), miklat (building), none
+        ors = [f"{s} = TRUE" for s in shelter.split(",") if s in ("mamad", "mamak", "miklat")]
+        if "none" in shelter.split(","):
+            ors.append("(COALESCE(mamad, FALSE) = FALSE AND COALESCE(mamak, FALSE) = FALSE AND COALESCE(miklat, FALSE) = FALSE)")
+        if ors: q.append("(" + " OR ".join(ors) + ")")
+    if available_by:   # free to move in by that date (flats with no date count as available)
+        try:
+            q.append("(available_from IS NULL OR available_from <= %s)"); p.append(date.fromisoformat(available_by[:10]))
+        except ValueError:
+            q.pop()
     if since:
         q.append("COALESCE(first_seen_at, created_at) > %s::timestamptz"); p.append(since)
     order = {"newest": "COALESCE(first_seen_at, created_at) DESC", "price_asc": "price ASC NULLS LAST",
@@ -109,8 +131,13 @@ def list_listings(hoods: Optional[str] = None, min_price: Optional[int] = None, 
 def get_listing(lid: str, authorization: Optional[str] = Header(None)):
     me = member(authorization, required=False)
     conn = engine.get_db(); cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
-    cur.execute("SELECT * FROM listings WHERE id = %s", (lid[:64],))
-    r = cur.fetchone(); cur.close(); conn.close()
+    cur.execute("""SELECT l.*, (u.baiter_plan IS NOT NULL) AS by_baiter FROM listings l LEFT JOIN users u ON u.id = l.owner_id
+                   WHERE l.id = %s""", (lid[:64],))
+    r = cur.fetchone()
+    if r and not (me and r.get("owner_id") == me["id"]):
+        cur.execute("UPDATE listings SET views = COALESCE(views, 0) + 1 WHERE id = %s", (lid[:64],))
+        conn.commit()
+    cur.close(); conn.close()
     if not r:
         raise HTTPException(status_code=404, detail="Listing not found")
     r = dict(r)
@@ -140,6 +167,8 @@ class ListingIn(BaseModel):
     parking: Optional[bool] = None
     elevator: Optional[bool] = None
     mamad: Optional[bool] = None
+    mamak: Optional[bool] = None
+    miklat: Optional[bool] = None
     contact_name: Optional[str] = ""
     contact_phone: Optional[str] = ""
     photos: Optional[List[str]] = None   # data:image/jpeg;base64,… (resized in the app)
@@ -189,7 +218,7 @@ def _fields(d: ListingIn, me):
     return {"title": title, "neighborhood": d.hood, "hood": d.hood, "street": (d.street or "").strip()[:80], "rooms": d.rooms,
             "sqm": d.sqm, "floor": d.floor, "price": d.price, "description": (d.description or "").strip()[:4000],
             "available_from": avail, "furnished": d.furnished, "pets": d.pets, "balcony": d.balcony, "parking": d.parking,
-            "elevator": d.elevator, "mamad": d.mamad,
+            "elevator": d.elevator, "mamad": d.mamad, "mamak": d.mamak, "miklat": d.miklat,
             "contact_name": (d.contact_name or me.get("full_name") or "").strip()[:60],
             "contact_phone": re.sub(r"[^0-9+]", "", d.contact_phone or me.get("whatsapp") or "")[:20],
             "url": src if src.startswith("https://") else None}
@@ -209,8 +238,13 @@ def post_listing(d: ListingIn, authorization: Optional[str] = Header(None)):
         if cur.fetchone()[0] >= 10:
             cur.close(); conn.close()
             return {"success": False, "error": "You've posted a lot today. Try again tomorrow."}
+        if not me.get("baiter_plan"):
+            cur.execute("SELECT COUNT(*) FROM listings WHERE owner_id = %s AND is_active", (me["id"],))
+            if cur.fetchone()[0] >= FREE_ACTIVE:
+                cur.close(); conn.close()
+                return {"success": False, "error": "baiter_needed"}
         f["images"] = _save_photos(cur, lid, d.photos)
-        f.update({"id": lid, "source": "Baita", "owner_id": me["id"], "is_agent": me.get("role") == "agent"})
+        f.update({"id": lid, "source": "Baita", "owner_id": me["id"], "is_agent": me.get("baiter_plan") == "agent"})
         engine.upsert_listing(cur, f)
         conn.commit(); cur.close(); conn.close()
     except Exception as e:
@@ -234,7 +268,7 @@ def edit_listing(lid: str, d: ListingIn, authorization: Optional[str] = Header(N
         cur.close(); conn.close()
         raise HTTPException(status_code=404, detail="Listing not found")
     cols = ["title", "neighborhood", "hood", "street", "rooms", "sqm", "floor", "price", "description", "available_from",
-            "furnished", "pets", "balcony", "parking", "elevator", "mamad", "contact_name", "contact_phone"]
+            "furnished", "pets", "balcony", "parking", "elevator", "mamad", "mamak", "miklat", "contact_name", "contact_phone"]
     sets = ", ".join(f"{c} = %s" for c in cols)
     vals = [f[c] for c in cols]
     if d.photos is not None:
@@ -286,7 +320,42 @@ def my_listings(authorization: Optional[str] = Header(None)):
     conn = engine.get_db(); cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
     cur.execute("SELECT * FROM listings WHERE owner_id = %s ORDER BY first_seen_at DESC", (me["id"],))
     rows = cur.fetchall(); cur.close(); conn.close()
-    return {"listings": [dict(_card(dict(r)), is_active=r["is_active"]) for r in rows]}
+    return {"listings": [dict(_card(dict(r)), is_active=r["is_active"], views=r.get("views") or 0, contacts=r.get("contacts") or 0)
+                         for r in rows]}
+
+
+@router.post("/listings/{lid}/contact")
+def contacted(lid: str):
+    """Someone tapped WhatsApp or Call on a flat: counted for the poster's stats."""
+    conn = engine.get_db(); cur = conn.cursor()
+    cur.execute("UPDATE listings SET contacts = COALESCE(contacts, 0) + 1 WHERE id = %s", (lid[:64],))
+    conn.commit(); cur.close(); conn.close()
+    return {"success": True}
+
+
+class BaiterIn(BaseModel):
+    plan: str
+
+
+@router.post("/me/baiter")
+def baiter_request(b: BaiterIn, authorization: Optional[str] = Header(None)):
+    """Baiter (premium) is not on sale yet: this records who wants it, and which plan."""
+    me = member(authorization)
+    plan = b.plan if b.plan in ("owner", "agent") else "owner"
+    conn = engine.get_db(); cur = conn.cursor()
+    cur.execute("""INSERT INTO baiter_requests (user_id, plan) VALUES (%s, %s)
+                   ON CONFLICT (user_id) DO UPDATE SET plan = EXCLUDED.plan, created_at = NOW()""", (me["id"], plan))
+    conn.commit(); cur.close(); conn.close()
+    return {"success": True}
+
+
+@router.get("/me/baiter")
+def baiter_status(authorization: Optional[str] = Header(None)):
+    me = member(authorization)
+    conn = engine.get_db(); cur = conn.cursor()
+    cur.execute("SELECT plan FROM baiter_requests WHERE user_id = %s", (me["id"],))
+    r = cur.fetchone(); cur.close(); conn.close()
+    return {"plan": me.get("baiter_plan"), "requested": r[0] if r else None}
 
 
 @router.get("/photos/{pid}")
@@ -333,7 +402,8 @@ def parse_post(text):
     m = re.search(r"(?:ברחוב|רחוב|רח['׳]|street|st\.)\s+([֐-׿a-zA-Z' ]{2,25})", t)
     if m: out["street"] = m.group(1).strip()
     feats = {"balcony": r"מרפסת|balcony|terrace", "parking": r"חניה|חנייה|parking", "elevator": r"מעלית|elevator|lift",
-             "mamad": r"ממ\"ד|ממ״ד|ממד|safe room|mamad", "furnished": r"מרוהטת|ריהוט|furnished",
+             "mamad": r"ממ\"ד|ממ״ד|ממד|safe room|mamad", "mamak": r"ממ\"ק|ממ״ק|ממק|mamak|floor shelter",
+             "miklat": r"מקלט|miklat|bomb shelter", "furnished": r"מרוהטת|ריהוט|furnished",
              "pets": r"בעלי חיים|חיות מחמד|pets? (?:allowed|ok|friendly)|pet friendly"}
     out["features"] = [k for k, rx in feats.items() if re.search(rx, low)]
     if re.search(r"(?:ללא|אין|בלי)\s*מעלית|no (?:elevator|lift)|without (?:an )?(?:elevator|lift)", low):
