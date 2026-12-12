@@ -198,7 +198,7 @@ def _rooms_ok(wanted, rooms):
 
 
 def matches(user, l):
-    hoods = [h.strip() for h in (user.get("neighborhoods") or "").split(",") if h.strip()]
+    hoods = [canonical_hood(h) or h.strip() for h in (user.get("neighborhoods") or "").split(",") if h.strip()]
     if hoods and (l.get("hood") or "") not in hoods:
         return False
     price = l.get("price")
