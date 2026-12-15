@@ -19,6 +19,7 @@ import urllib.error
 from datetime import date, datetime, timedelta
 import engine
 import listings_api
+import visits   # visit slots: owners open them, renters book (first come, first served)
 
 app = FastAPI()
 
@@ -116,6 +117,7 @@ async def startup():
 
 # The app's API: listings, posting, photos, alerts (listings_api.py)
 app.include_router(listings_api.router)
+app.include_router(visits.router)
 
 PBKDF2_ITERATIONS = 310000
 
@@ -383,7 +385,7 @@ def _welcome_email(u):
 
 <tr><td class="px" dir="{d}" style="padding:34px 14px 0;text-align:{a}">
 <div style="font-family:{D};font-weight:800;font-size:28px;line-height:1;letter-spacing:{ls('-1px')};color:#1C1633">{t['bye']}</div>
-<div style="font-family:{S};font-size:15px;color:#6B6480;margin-top:6px">— {t['team']}</div>
+<div style="font-family:{S};font-size:15px;color:#6B6480;margin-top:6px">{t['team']}</div>
 <div style="margin-top:26px"><a href="https://www.instagram.com/baita.il/" style="display:inline-block;padding:9px 15px;border-radius:999px;background:#1C1633;color:#FFF4E8;font-family:{S};font-size:13px;font-weight:700;text-decoration:none"><span dir="ltr">@baita.il</span></a>&nbsp;
 <a href="{SITE_URL}" style="display:inline-block;padding:8px 14px;border-radius:999px;border:1.5px solid #1C1633;color:#1C1633;font-family:{S};font-size:13px;font-weight:700;text-decoration:none">baitaa.com</a></div>
 <div style="font-family:{S};font-size:12px;line-height:1.6;color:#8A8399;margin-top:22px">{t['foot']}<br>© {now.year} Baita · Tel Aviv</div>
@@ -391,7 +393,7 @@ def _welcome_email(u):
 </table></td></tr></table></body></html>"""
     text = (f"{t['h']}\n{t['p']}\n\n{t['pass']} · {t['c1']}: {raw} · {t['c2']} {no} · {t['c3']} {since}\n\n"
             f"{t['s1'][0]} {t['s1'][1]} - {t['s1'][2]}\n{t['s2'][0]} {t['s2'][1]}\n{t['s3'][0]} {t['s3'][1]} {t['s3'][2]}\n\n"
-            f"{t['btn']}: {SITE_URL}/account.html\n\n{t['bye']}\n— {t['team']}\n\nInstagram: https://www.instagram.com/baita.il/\n\n{t['foot']}")
+            f"{t['btn']}: {SITE_URL}/account.html\n\n{t['bye']}\n{t['team']}\n\nInstagram: https://www.instagram.com/baita.il/\n\n{t['foot']}")
     return t["subject"], html, text
 
 def notify_new_user(u):

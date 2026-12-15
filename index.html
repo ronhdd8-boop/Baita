@@ -19,12 +19,12 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Inter:wght@400;500;600;700&family=Rubik:wght@500;700;800&family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --tang:#FF5A1F; --tang-deep:#E8470E; --sun:#FFC83D; --ink:#1C1633; --ink-2:#2A2346;
   --cream:#FFF4E8; --sand:#EDE6DA; --line:#E4DACB; --muted:#4A4360; --white:#FFFFFF;
-  --display:'Bricolage Grotesque', 'Arial Black', sans-serif; --body:'Inter', system-ui, sans-serif;
+  --display:'Bricolage Grotesque','Rubik','Arial Black',sans-serif; --body:'Rubik',system-ui,sans-serif;
   --ease:cubic-bezier(.2,.8,.2,1); --wrap:1240px;
 }
 *,*::before,*::after{box-sizing:border-box}
@@ -282,7 +282,7 @@ footer{background:var(--cream);padding:72px 0 32px;overflow:hidden}
 /* ── LANG ── */
 .lang{background:none;border:0;cursor:pointer;font-weight:600;font-size:15px;opacity:.8;padding:6px 4px}
 .lang:hover{opacity:1}
-html[lang=he]{--display:'Rubik','Arial Black',sans-serif;--body:'Heebo',system-ui,sans-serif}
+
 html[lang=he] .h-xl,html[lang=he] .h-l,html[lang=he] .step h3,html[lang=he] .hood h3{letter-spacing:-.02em}
 .brand-word,.foot-word,.phone,.toast,.marquee{direction:ltr;unicode-bidi:isolate}
 html[lang=he] .arr{transform:scaleX(-1)}
@@ -739,6 +739,56 @@ html.direct .nh-in,html.direct .nh-line>span{animation-delay:calc(var(--d,1.6s) 
   .leaf.l,  .pre{animation:preGone .01s linear 2.36s forwards!important;overflow:hidden;contain:strict}
 @keyframes preGone{to{visibility:hidden;opacity:0}}
 }
+/* the orange dot of "baita." rolls in and sticks to the a, on the choice screen and on the main menu, at every load */
+.ch-word i,.brand-word i{display:inline-block;width:.21em;height:.21em;margin-left:.05em;border-radius:50%;background:var(--tang);color:transparent;overflow:hidden;vertical-align:baseline;transform-origin:50% 50%}
+.ch-word i{animation:dotRoll 1s cubic-bezier(.2,.75,.3,1) 2.25s both}
+html.chosen .brand-word i{animation:dotRoll 1s cubic-bezier(.2,.75,.3,1) .35s both}
+html.direct .brand-word i{animation:dotRoll 1s cubic-bezier(.2,.75,.3,1) 2.45s both}
+@keyframes dotRoll{
+  0%{transform:translateX(3.2em) scale(1,1) rotate(900deg);opacity:0}
+  12%{opacity:1}
+  68%{transform:translateX(-.04em) scale(1.22,.8) rotate(0deg);opacity:1}
+  80%{transform:translateX(.02em) scale(.9,1.1) rotate(0deg)}
+  91%{transform:translateX(0) scale(1.04,.97) rotate(0deg)}
+  100%{transform:translateX(0) scale(1,1) rotate(0deg);opacity:1}}
+@media (prefers-reduced-motion:reduce){.ch-word i,.brand-word i{animation:none!important}}
+/* ── MOBILE POLISH ── */
+.brand-word,.ch-word,.foot-word,.nh-word{white-space:nowrap}
+.nav-links .btn-sm{white-space:nowrap}
+@media (max-width:600px){
+  .nav-links{gap:16px}
+  .nav-links a[data-i18n="nav_signin"]{display:none}
+  .nav-links .btn-sm{height:40px;padding:0 16px;font-size:14px}
+  .lang{font-size:14px}
+}
+/* choice screen: never clipped on short phones, icon in the flow on mobile */
+.chz{align-items:flex-start}
+.chz .ch-in{margin:auto 0}
+@media (max-width:700px){
+  .chz{padding:28px 18px}
+  .ch-card{min-height:0;justify-content:flex-start;padding:22px 22px 24px;gap:8px;border-radius:28px}
+  .ch-ic,html[dir=rtl] .ch-ic{position:static;width:48px;height:48px;border-radius:16px;margin-bottom:10px}
+  .ch-ic svg{width:24px;height:24px}
+  .ch-t{font-size:27px}
+  .ch-d{font-size:15px}
+  .ch-go{width:42px;height:42px;right:20px;bottom:22px}
+  html[dir=rtl] .ch-go{left:20px}
+  .ch-title{font-size:38px;margin:14px 0 24px}
+  .ch-word{font-size:28px}
+  .ch-cards{gap:12px}
+  .ch-skip{margin-top:18px}
+}
+@media (max-height:700px) and (max-width:700px){
+  .ch-title{font-size:32px;margin:10px 0 18px}
+  .ch-d{display:none}
+  .ch-card{padding:18px 20px}
+}
+/* touch polish */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+a,button{-webkit-tap-highlight-color:transparent}
+/* same block heights in Hebrew and English: the headline keeps its line height, the reveal mask leaves room for Hebrew descenders */
+html[lang=he] .nh-h1{line-height:.86}
+html[lang=he] .nh-line{padding-bottom:.16em;margin-bottom:-.16em}
 .app-shot{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
 </style>
 </head>

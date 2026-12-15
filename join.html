@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Join Baita — Your next home, faster.</title>
+<title>Join Baita - Your next home, faster.</title>
 <meta name="theme-color" content="#FFF4E8">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -247,6 +247,9 @@ footer a{text-decoration:none}
   }
   var saved = null; try { saved = localStorage.getItem('baita_lang'); } catch (e) {}
   applyLang(saved === 'he' || saved === 'en' ? saved : (/^(he|iw)\b/i.test((navigator.languages && navigator.languages[0]) || navigator.language || '') ? 'he' : 'en'));
+  // Coming from the homepage: the email is already filled in
+  var QS = new URLSearchParams(location.search), HOST = QS.get('host') === '1';
+  if (QS.get('email')) { $('f-email').value = QS.get('email'); }
   document.getElementById('lang-btn').addEventListener('click', function () { applyLang(lang === 'he' ? 'en' : 'he'); });
 
   // Already signed in? Go to the personal space
@@ -292,7 +295,7 @@ footer a{text-decoration:none}
     fetch(API + '/users/register', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ full_name: first + ' ' + $('f-last').value.trim(), email: $('f-email').value.trim(),
-        whatsapp: $('f-code').value + $('f-phone').value.replace(/[\s-]/g, '').replace(/^0/, ''), password: $('f-pwd').value, lang: lang })
+        whatsapp: $('f-code').value + $('f-phone').value.replace(/[\s-]/g, '').replace(/^0/, ''), password: $('f-pwd').value, lang: lang, role: HOST ? 'host' : 'seeker' })
     }).then(function (r) { return r.json(); }).then(function (d) {
       if (d.success && d.token) {
         try { localStorage.setItem('baita_token', d.token); localStorage.setItem('baita_welcome', '1'); } catch (x) {}
