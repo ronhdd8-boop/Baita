@@ -249,10 +249,9 @@ button,input,select{font:inherit;color:inherit}
 .xp-stage{position:relative;max-width:calc(var(--wrap) - 48px);margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:20px;height:clamp(640px,84vh,840px)}
 .xp-map{position:relative;border-radius:36px;overflow:hidden;background:#B9DFEB;box-shadow:0 40px 90px -40px rgba(28,22,51,.45),inset 0 0 0 1px rgba(28,22,51,.06);isolation:isolate}
 @media(max-width:900px){.xp-stage{display:block;margin:0 12px;height:80vh}.xp-map{height:100%;border-radius:28px}}
-.xp-view{position:absolute;inset:0;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
-.xp-view:active{cursor:grabbing}
-.xp-layer{position:absolute;left:50%;top:50%;transform-origin:50% 50%;will-change:transform}
-.xp-layer.fly{transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.xp-view{position:absolute;inset:0;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;overflow:hidden}
+.xp-view.grabbing{cursor:grabbing}
+.xp-layer{position:absolute;transform-origin:50% 50%;will-change:transform;backface-visibility:hidden}
 .xp-layer img{position:absolute;inset:0;width:100%;height:100%;-webkit-user-drag:none;pointer-events:none}
 .xp-hl{opacity:0;transition:opacity .45s ease}
 .xp-hl.on{opacity:1}
@@ -267,12 +266,13 @@ button,input,select{font:inherit;color:inherit}
 .xp-pin i{width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:9px solid var(--c);margin-top:-2px}
 .xp-pin.on b,.xp-pin:hover b{transform:scale(1.22)}
 @keyframes xpPop{from{transform:translate(-50%,-100%) scale(0)}to{transform:translate(-50%,-100%) scale(var(--inv,1))}}
-.xp-ctl{position:absolute;top:20px;right:20px;display:flex;flex-direction:column;background:#fff;border-radius:22px;box-shadow:0 10px 26px -10px rgba(28,22,51,.4);overflow:hidden;z-index:3}
+.xp-ctl{position:absolute;bottom:20px;right:20px;display:flex;flex-direction:column;background:#fff;border-radius:22px;box-shadow:0 10px 26px -10px rgba(28,22,51,.4);overflow:hidden;z-index:3}
 [dir=rtl] .xp-ctl{right:auto;left:20px}
+[dir=rtl] .xp-hint{left:auto;right:20px}
 .xp-ctl button{width:46px;height:46px;border:0;background:#fff;color:var(--ink);font:700 22px/1 var(--body);cursor:pointer;display:grid;place-items:center}
 .xp-ctl button+button{border-top:1px solid #EFE3D2}
 .xp-ctl button:hover{background:var(--cream)}
-.xp-hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);background:rgba(255,255,255,.94);border-radius:999px;padding:10px 18px;font-weight:600;font-size:13px;white-space:nowrap;box-shadow:0 10px 24px -12px rgba(28,22,51,.4);z-index:2;transition:opacity .3s}
+.xp-hint{position:absolute;left:20px;top:20px;max-width:calc(100% - 110px);background:rgba(255,255,255,.94);border-radius:16px;padding:9px 14px;font-weight:600;font-size:13px;line-height:1.35;box-shadow:0 10px 24px -12px rgba(28,22,51,.4);z-index:2;transition:opacity .3s}
 .xp.picked .xp-hint{opacity:0}
 /* the showcase card */
 .xp-panel{position:relative;background:var(--cream);border-radius:32px;box-shadow:0 30px 70px -30px rgba(28,22,51,.35),inset 0 0 0 1px rgba(28,22,51,.05);display:flex;flex-direction:column;overflow:hidden}
@@ -330,9 +330,12 @@ button,input,select{font:inherit;color:inherit}
 .xp-cta{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--ink);color:var(--cream);border-radius:999px;padding:17px 22px;font-weight:700;text-decoration:none;transition:transform .3s,background .3s}
 .xp-cta:hover{transform:translateY(-2px);background:var(--tang);color:#fff}
 .xp-note{margin:-6px 0 4px;text-align:center;font-size:12px;color:#8A8399}
+.xp-stagger{display:grid;gap:18px}
+.xp-sec{display:grid;gap:12px}
+.xp-h-s{font-size:16px}
 .xp-stagger>*{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s cubic-bezier(.2,.8,.2,1)}
 .xp.picked .xp-stagger>*{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){.xp-layer.fly,.xp-panel,.xp-stagger>*,.xp-hero img{transition:none!important}.xp-pin.show{animation:none}}
+@media (prefers-reduced-motion:reduce){.xp-panel,.xp-stagger>*,.xp-hero img{transition:none!important}.xp-pin.show{animation:none}}
 .hood{cursor:pointer}
 
 /* ── PROS ── */
@@ -1112,7 +1115,7 @@ html[lang=he] .nh-line{padding-bottom:.16em;margin-bottom:-.16em}
   </div>
   <div class="xp-stage rv">
    <div class="xp-map">
-    <div class="xp-view"><div class="xp-layer"><img src="img/map/tlv-map.jpg" alt="Illustrated map of Tel Aviv"></div></div>
+    <div class="xp-view"><div class="xp-layer"><img src="img/map/tlv-map.jpg" alt="Illustrated map of Tel Aviv" draggable="false"><img class="xp-hl" alt="" draggable="false"></div></div>
     <div class="xp-ctl">
       <button type="button" data-z="in" aria-label="Zoom in">+</button>
       <button type="button" data-z="out" aria-label="Zoom out">&minus;</button>
@@ -1120,7 +1123,7 @@ html[lang=he] .nh-line{padding-bottom:.16em;margin-bottom:-.16em}
     </div>
     <div class="xp-hint" data-i18n="xp_hint">Drag to explore · pinch or Ctrl + scroll to zoom · tap an area</div>
    </div>
-    <aside class="xp-panel" aria-live="polite">
+    <aside class="xp-panel" aria-live="polite" data-lenis-prevent>
       <div class="xp-intro"><h3 data-i18n="xp_pick">Pick an area.</h3><p data-i18n="xp_pick_p">Tap it on the map or below: its vibe, five things to do, and how far the beach is.</p><div class="xp-areas"></div></div>
       <button type="button" class="xp-close">&#10005;</button><div class="xp-scroll"></div>
     </aside>
@@ -1380,7 +1383,7 @@ html[lang=he] .nh-line{padding-bottom:.16em;margin-bottom:-.16em}
   /* ── Smooth scrolling (desktop) ── */
   window.addEventListener('load', function () {
     if (reduce || !finePointer || typeof Lenis === 'undefined') return;
-    var lenis = new Lenis({ lerp: 0.12, smoothWheel: true, wheelMultiplier: 1 });
+    var lenis = window.__lenis = new Lenis({ lerp: 0.12, smoothWheel: true, wheelMultiplier: 1 });
     lenis.on('scroll', function () { onScrollNav(); lightWords(); });
     function raf(t) { lenis.raf(t); requestAnimationFrame(raf); }
     requestAnimationFrame(raf);
@@ -1563,14 +1566,19 @@ html[lang=he] .nh-line{padding-bottom:.16em;margin-bottom:-.16em}
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var slug = function (n) { return n.toLowerCase().replace("'", '').replace(/ /g, '-'); };
   var SRC = window.BAITA_IMG || { hl: function (n) { return 'img/map/hl-' + slug(n) + '.png'; }, art: function (a) { return 'img/' + a + '.jpg'; } };
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var phone = function () { return window.innerWidth <= 900; };
 
-  var view = root.querySelector('.xp-view'), layer = root.querySelector('.xp-layer'), panel = root.querySelector('.xp-panel'), scroller = root.querySelector('.xp-scroll');
+  var view = root.querySelector('.xp-view'), layer = root.querySelector('.xp-layer'), scroller = root.querySelector('.xp-scroll'), intro = root.querySelector('.xp-areas');
+  var hlImg = root.querySelector('.xp-hl');
   var st = { s: 1, x: 0, y: 0 }, lw = 0, lh = 0, VW = 0, VH = 0, pick = null;
 
-  // build overlays, labels and pins
-  var hl = {}, labs = {}, pins = [];
+  // preload the highlight pictures so the first tap is instant
+  ORDER.forEach(function (n) { var i = new Image(); i.src = SRC.hl(n); });
+
+  // labels and pins live inside the map layer and keep their size whatever the zoom
+  var labs = {}, pins = [];
   ORDER.forEach(function (n) {
-    var im = document.createElement('img'); im.className = 'xp-hl'; im.alt = ''; im.src = SRC.hl(n); layer.appendChild(im); hl[n] = im;
     var b = document.createElement('button'); b.className = 'xp-lab'; b.type = 'button';
     b.style.left = (H[n].c[0] * 100) + '%'; b.style.top = (H[n].c[1] * 100) + '%';
     b.addEventListener('click', function (e) { e.stopPropagation(); open(n); });
@@ -1581,94 +1589,120 @@ html[lang=he] .nh-line{padding-bottom:.16em;margin-bottom:-.16em}
     (function (k) { p.addEventListener('click', function (e) { e.stopPropagation(); focusTodo(k); }); })(i);
     layer.appendChild(p); pins.push(p);
   }
-  var intro = root.querySelector('.xp-areas');
   function names() {
-    ORDER.forEach(function (n) { labs[n].textContent = L() === 'he' ? H[n].he_name : n; });
-    intro.innerHTML = ORDER.map(function (n, i) { return '<button type="button" class="xp-area" data-i="' + i + '"><img src="' + SRC.art(H[n].art) + '" alt=""><span>' + esc(L() === 'he' ? H[n].he_name : n) + '</span></button>'; }).join('');
+    var l = L();
+    ORDER.forEach(function (n) { labs[n].textContent = l === 'he' ? H[n].he_name : n; });
+    intro.innerHTML = ORDER.map(function (n, i) { return '<button type="button" class="xp-area" data-i="' + i + '"><img src="' + SRC.art(H[n].art) + '" alt="" loading="lazy"><span>' + esc(l === 'he' ? H[n].he_name : n) + '</span></button>'; }).join('');
     intro.querySelectorAll('.xp-area').forEach(function (b) { b.addEventListener('click', function () { open(ORDER[+b.getAttribute('data-i')]); }); });
   }
   names();
 
+  /* ── position engine: one transform, written at most once per frame ── */
+  var queued = false, anim = 0;
+  function paint() {
+    queued = false;
+    layer.style.transform = 'translate3d(' + st.x.toFixed(1) + 'px,' + st.y.toFixed(1) + 'px,0) scale(' + st.s.toFixed(4) + ')';
+    layer.style.setProperty('--inv', (1 / st.s).toFixed(4));
+  }
+  function schedule() { if (!queued) { queued = true; requestAnimationFrame(paint); } }
   function size() {
     VW = view.clientWidth; VH = view.clientHeight;
     lw = Math.max(VW, VH / RATIO); lh = lw * RATIO;
     layer.style.width = lw + 'px'; layer.style.height = lh + 'px';
-    layer.style.marginLeft = (-lw / 2) + 'px'; layer.style.marginTop = (-lh / 2) + 'px';
-    apply();
+    layer.style.left = ((VW - lw) / 2) + 'px'; layer.style.top = ((VH - lh) / 2) + 'px';
+    st = clamp(st.s, st.x, st.y); schedule();
   }
-  var phone = function () { return window.innerWidth <= 900; };
-  function slack() { return pick && phone() ? { x: 0, y: VH * 0.62 } : { x: 0, y: 0 }; }
+  // on phones the card covers the bottom of the map: let the map slide up behind it
   function clamp(s, x, y) {
-    var mx = Math.max(0, (s * lw - VW) / 2), my = Math.max(0, (s * lh - VH) / 2), k = slack();
-    return { s: s, x: Math.max(-mx, Math.min(mx, x)), y: Math.max(-my - k.y, Math.min(my, y)) };
+    s = Math.max(1, Math.min(4, s));
+    var mx = Math.max(0, (s * lw - VW) / 2), my = Math.max(0, (s * lh - VH) / 2), extra = pick && phone() ? VH * 0.6 : 0;
+    return { s: s, x: Math.max(-mx, Math.min(mx, x)), y: Math.max(-my - extra, Math.min(my, y)) };
   }
-  function apply() { layer.style.transform = 'translate(' + st.x + 'px,' + st.y + 'px) scale(' + st.s + ')'; layer.style.setProperty('--inv', (1 / st.s).toFixed(4)); }
-  function set(s, x, y, fly) {
-    st = clamp(Math.max(1, Math.min(4.2, s)), x, y);
-    layer.classList.toggle('fly', !!fly); apply();
+  function set(s, x, y) { anim++; st = clamp(s, x, y); schedule(); }
+  // smooth flights, done by hand so a drag interrupts them at once
+  function fly(s, x, y, ms) {
+    var id = ++anim, to = clamp(s, x, y), from = { s: st.s, x: st.x, y: st.y }, t0 = performance.now(), dur = reduce ? 1 : (ms || 850);
+    (function step(now) {
+      if (id !== anim) return;
+      var k = Math.min(1, ((now || performance.now()) - t0) / dur), e = 1 - Math.pow(1 - k, 4);
+      st = { s: from.s + (to.s - from.s) * e, x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e };
+      paint();
+      if (k < 1) requestAnimationFrame(step);
+    })();
   }
   // put map point (nx, ny) at view point (vx, vy)
-  function aim(nx, ny, s, vx, vy) { set(s, vx - VW / 2 - s * (nx * lw - lw / 2), vy - VH / 2 - s * (ny * lh - lh / 2), true); }
-  function visible() { return phone() ? { x: 0, y: 0, w: VW, h: VH * 0.38 } : { x: 0, y: 0, w: VW, h: VH }; }
+  function aim(nx, ny, s, vx, vy) { fly(s, vx - VW / 2 - s * (nx * lw - lw / 2), vy - VH / 2 - s * (ny * lh - lh / 2)); }
+  function visible() { return phone() ? { cx: VW / 2, cy: VH * 0.2, w: VW, h: VH * 0.36 } : { cx: VW / 2, cy: VH / 2, w: VW, h: VH }; }
 
-  // gestures: one pointer drags, two pointers pinch; a short press without moving is a tap
+  /* ── gestures: one pointer drags, two pointers pinch, a press without moving is a tap ── */
   var pts = {}, g = null, moved = false;
-  view.addEventListener('pointerdown', function (e) {
-    if (e.target.closest('.xp-lab,.xp-pin,.xp-ctl')) return;
-    view.setPointerCapture(e.pointerId); pts[e.pointerId] = { x: e.clientX, y: e.clientY };
-    start(); moved = false; layer.classList.remove('fly');
-  });
-  function start() {
+  function startGesture() {
     var k = Object.keys(pts);
     if (k.length === 1) g = { s: st.s, x: st.x, y: st.y, p: pts[k[0]] };
-    else if (k.length === 2) { var a = pts[k[0]], b = pts[k[1]]; g = { s: st.s, x: st.x, y: st.y, d: Math.hypot(a.x - b.x, a.y - b.y), m: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } }; }
+    else if (k.length >= 2) { var a = pts[k[0]], b = pts[k[1]]; g = { s: st.s, x: st.x, y: st.y, d: Math.max(Math.hypot(a.x - b.x, a.y - b.y), 1), m: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } }; }
+    else g = null;
   }
+  view.addEventListener('pointerdown', function (e) {
+    if (e.button) return;
+    if (e.target.closest('.xp-lab,.xp-pin')) return;
+    anim++;
+    try { view.setPointerCapture(e.pointerId); } catch (err) {}
+    pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+    if (Object.keys(pts).length === 1) moved = false;
+    startGesture();
+    view.classList.add('grabbing');
+  });
   view.addEventListener('pointermove', function (e) {
     if (!pts[e.pointerId] || !g) return;
     pts[e.pointerId] = { x: e.clientX, y: e.clientY };
-    var k = Object.keys(pts), r = view.getBoundingClientRect();
+    var k = Object.keys(pts);
     if (k.length === 1) {
       var dx = e.clientX - g.p.x, dy = e.clientY - g.p.y;
-      if (!moved && Math.abs(dx) + Math.abs(dy) < 6) return;
+      if (!moved && Math.abs(dx) + Math.abs(dy) < 5) return;
       moved = true; set(g.s, g.x + dx, g.y + dy);
-    } else if (k.length === 2) {
+    } else {
       moved = true;
-      var a = pts[k[0]], b = pts[k[1]], d = Math.hypot(a.x - b.x, a.y - b.y), m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-      var s = Math.max(1, Math.min(4.2, g.s * d / g.d)), cx = r.left + VW / 2, cy = r.top + VH / 2;
+      var r = view.getBoundingClientRect(), a = pts[k[0]], b = pts[k[1]];
+      var d = Math.hypot(a.x - b.x, a.y - b.y), m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      var s = Math.max(1, Math.min(4, g.s * d / g.d)), cx = r.left + VW / 2, cy = r.top + VH / 2;
       var px = (g.m.x - cx - g.x) / g.s, py = (g.m.y - cy - g.y) / g.s;
       set(s, m.x - cx - s * px, m.y - cy - s * py);
     }
   });
-  function end(e) {
+  function endGesture(e) {
     if (!pts[e.pointerId]) return;
-    var wasTap = !moved && Object.keys(pts).length === 1;
-    delete pts[e.pointerId]; start();
-    if (wasTap && e.type === 'pointerup') tap(e.clientX, e.clientY);
+    var tapped = !moved && Object.keys(pts).length === 1 && e.type === 'pointerup';
+    delete pts[e.pointerId]; startGesture();
+    if (!Object.keys(pts).length) view.classList.remove('grabbing');
+    if (tapped) tap(e.clientX, e.clientY);
   }
-  view.addEventListener('pointerup', end); view.addEventListener('pointercancel', end);
-  // Ctrl + scroll, or a trackpad pinch, zooms; a plain scroll keeps scrolling the page
+  view.addEventListener('pointerup', endGesture);
+  view.addEventListener('pointercancel', endGesture);
+  view.addEventListener('dragstart', function (e) { e.preventDefault(); });
+  // Ctrl + scroll or a trackpad pinch zooms around the cursor; a plain scroll keeps scrolling the page
   view.addEventListener('wheel', function (e) {
     if (!e.ctrlKey && !e.metaKey) return;
     e.preventDefault();
-    var r = view.getBoundingClientRect(), s = Math.max(1, Math.min(4.2, st.s * Math.exp(-e.deltaY * 0.01)));
+    var r = view.getBoundingClientRect(), s = Math.max(1, Math.min(4, st.s * Math.exp(-e.deltaY * 0.012)));
     var lx = e.clientX - r.left - VW / 2, ly = e.clientY - r.top - VH / 2;
     set(s, lx - (s / st.s) * (lx - st.x), ly - (s / st.s) * (ly - st.y));
   }, { passive: false });
   function inside(x, y, poly) { var c = false; for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) { var a = poly[i], b = poly[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; }
   function tap(cx, cy) {
-    if (pick) return;
     var r = view.getBoundingClientRect();
     var nx = (lw / 2 + (cx - r.left - VW / 2 - st.x) / st.s) / lw, ny = (lh / 2 + (cy - r.top - VH / 2 - st.y) / st.s) / lh;
-    for (var i = 0; i < ORDER.length; i++) if (inside(nx, ny, H[ORDER[i]].poly)) return open(ORDER[i]);
+    for (var i = 0; i < ORDER.length; i++) if (inside(nx, ny, H[ORDER[i]].poly)) { if (ORDER[i] !== pick) open(ORDER[i]); return; }
   }
 
-  // controls
-  root.querySelector('[data-z="in"]').addEventListener('click', function () { set(st.s * 1.5, st.x * 1.5, st.y * 1.5, true); });
-  root.querySelector('[data-z="out"]').addEventListener('click', function () { set(st.s / 1.5, st.x / 1.5, st.y / 1.5, true); });
-  root.querySelector('[data-z="home"]').addEventListener('click', function () { close(); set(1, 0, 0, true); });
+  /* ── buttons ── */
+  function zoomBy(k) { var s = clamp(st.s * k, 0, 0).s, r = s / st.s; fly(s, st.x * r, st.y * r, 420); }
+  root.querySelector('[data-z="in"]').addEventListener('click', function () { zoomBy(1.5); });
+  root.querySelector('[data-z="out"]').addEventListener('click', function () { zoomBy(1 / 1.5); });
+  root.querySelector('[data-z="home"]').addEventListener('click', function () { close(true); fly(1, 0, 0, 700); });
   root.querySelector('.xp-close').addEventListener('click', function () { close(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && pick) close(); });
 
+  /* ── the showcase card ── */
   function render(n) {
     var h = H[n], l = L(), t = T[l], nm = l === 'he' ? h.he_name : n;
     var tiles = [[h.beach, t.beach], [h.center, t.center], [h.rail, t.rail]].map(function (x) { return '<div class="xp-tile"><b>' + x[0] + '<small> ' + t.min + '</small></b><span>' + esc(x[1]) + '</span></div>'; }).join('');
@@ -1676,59 +1710,61 @@ html[lang=he] .nh-line{padding-bottom:.16em;margin-bottom:-.16em}
     var vibe = t.v.map(function (v, i) { var s = ''; for (var k = 1; k <= 5; k++) s += '<span class="' + (k <= h.vibe[i] ? 'f' + (h.vibe[i] >= 4 ? ' hi' : '') : '') + '"></span>'; return '<div class="xp-vibe"><span>' + esc(v) + '</span><div class="xp-gauge">' + s + '</div></div>'; }).join('');
     scroller.innerHTML =
       '<div class="xp-hero"><img src="' + SRC.art(h.art) + '" alt=""><div><h3>' + esc(nm) + '</h3><p>' + esc(h.tag[l]) + '</p></div></div>' +
-      '<div class="xp-stagger" style="display:grid;gap:18px">' +
+      '<div class="xp-stagger">' +
       '<div class="xp-tags">' + h.tags[l].map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div>' +
       '<div class="xp-tiles">' + tiles + '</div>' +
-      '<div style="display:grid;gap:12px"><h4 class="xp-h">' + t.todo + '</h4><div class="xp-todo">' + cards + '</div></div>' +
+      '<div class="xp-sec"><h4 class="xp-h">' + t.todo + '</h4><div class="xp-todo" data-lenis-prevent>' + cards + '</div></div>' +
       '<div class="xp-box"><h4 class="xp-h">' + t.vibe + '</h4>' + vibe + '</div>' +
       '<div class="xp-rent"><span>' + t.rent + '</span><b>≈ ₪' + h.rent.toLocaleString('en-US') + '</b></div>' +
-      '<div style="display:grid;gap:10px"><h4 class="xp-h" style="font-size:16px">' + t.good + '</h4><div class="xp-good">' + h.good[l].map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div></div>' +
+      '<div class="xp-sec"><h4 class="xp-h xp-h-s">' + t.good + '</h4><div class="xp-good">' + h.good[l].map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div></div>' +
       '<a class="xp-cta" href="join.html">' + esc(t.cta.replace('{n}', nm)) + ' <span aria-hidden="true">' + (l === 'he' ? '←' : '→') + '</span></a>' +
       '<p class="xp-note">' + t.note + '</p></div>';
-    scroller.querySelectorAll('.xp-stagger>*').forEach(function (el, i) { el.style.transitionDelay = (120 + i * 60) + 'ms'; });
+    scroller.querySelectorAll('.xp-stagger>*').forEach(function (el, i) { el.style.transitionDelay = (100 + i * 55) + 'ms'; });
     scroller.querySelectorAll('.xp-card').forEach(function (b) { b.addEventListener('click', function () { focusTodo(+b.getAttribute('data-i')); }); });
     root.querySelector('.xp-close').setAttribute('aria-label', t.close);
     h.todo.forEach(function (d, i) {
-      var p = pins[i], c = CAT[d.cat]; p.style.left = (d.p[0] * 100) + '%'; p.style.top = (d.p[1] * 100) + '%'; p.style.setProperty('--c', c[0]);
-      p.querySelector('b').textContent = i + 1; p.querySelector('b').style.background = c[0]; p.querySelector('b').style.color = c[1];
+      var p = pins[i], c = CAT[d.cat];
+      p.style.left = (d.p[0] * 100) + '%'; p.style.top = (d.p[1] * 100) + '%'; p.style.setProperty('--c', c[0]);
+      var b = p.querySelector('b'); b.textContent = i + 1; b.style.background = c[0]; b.style.color = c[1];
       p.setAttribute('aria-label', (i + 1) + '. ' + (l === 'he' ? d.he : d.en));
     });
   }
   function open(n) {
-    pick = n; root.classList.add('picked'); render(n); scroller.scrollTop = 0;
-    ORDER.forEach(function (k) { hl[k].classList.toggle('on', k === n); });
+    pick = n; render(n); scroller.scrollTop = 0;
+    hlImg.classList.remove('on'); hlImg.src = SRC.hl(n);
+    requestAnimationFrame(function () { hlImg.classList.add('on'); });
+    root.classList.remove('picked'); void root.offsetWidth; root.classList.add('picked');
     pins.forEach(function (p) { p.classList.remove('show', 'on'); void p.offsetWidth; p.classList.add('show'); });
-    var b = H[n].box, v = visible(), s = Math.min(2.8, Math.max(1.5, .72 * Math.min(v.w / ((b[2] - b[0]) * lw), v.h / ((b[3] - b[1]) * lh))));
-    aim((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, s, v.x + v.w / 2, v.y + v.h / 2);
+    var b = H[n].box, v = visible(), s = Math.min(2.6, Math.max(1.4, .7 * Math.min(v.w / ((b[2] - b[0]) * lw), v.h / ((b[3] - b[1]) * lh))));
+    aim((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, s, v.cx, v.cy);
   }
   function focusTodo(i) {
     if (!pick) return;
     pins.forEach(function (p, k) { p.classList.toggle('on', k === i); });
     scroller.querySelectorAll('.xp-card').forEach(function (c, k) { c.classList.toggle('on', k === i); });
     var p = H[pick].todo[i].p, v = visible();
-    aim(p[0], p[1], Math.max(st.s, 2.6), v.x + v.w / 2, v.y + v.h / 2);
+    aim(p[0], p[1], Math.max(st.s, 2.4), v.cx, v.cy);
   }
-  function close() {
+  function close(quiet) {
     if (!pick) return;
-    pick = null; root.classList.remove('picked');
-    ORDER.forEach(function (k) { hl[k].classList.remove('on'); });
+    pick = null; root.classList.remove('picked'); hlImg.classList.remove('on');
     pins.forEach(function (p) { p.classList.remove('show', 'on'); });
-    set(Math.min(st.s, 1.4), st.x, st.y, true);
+    if (!quiet) fly(Math.min(st.s, 1.3), st.x, st.y, 600);
   }
 
-  // the neighbourhood cards above open their area here
+  /* ── the neighbourhood cards above open their area here ── */
   document.querySelectorAll('.hood').forEach(function (a, i) {
     a.addEventListener('click', function (e) {
       e.preventDefault();
-      var top = root.getBoundingClientRect().top + window.scrollY - 70;
-      window.scrollTo({ top: top, behavior: 'smooth' });
-      setTimeout(function () { open(ORDER[i]); }, 650);
+      var go = function () { open(ORDER[i]); };
+      if (window.__lenis) window.__lenis.scrollTo(root, { offset: -70, duration: 1.1, onComplete: go });
+      else { window.scrollTo({ top: root.getBoundingClientRect().top + window.scrollY - 70, behavior: reduce ? 'auto' : 'smooth' }); setTimeout(go, reduce ? 0 : 650); }
     });
   });
-  // keep names and the open card in the page language
+  // follow the page language
   new MutationObserver(function () { names(); if (pick) render(pick); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
-  window.addEventListener('resize', size);
-  size(); set(1.15, 0, 0);
+  var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(size, 80); });
+  size();
 })();
 </script>
 </body>
