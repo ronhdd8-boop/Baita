@@ -1579,6 +1579,7 @@ html[lang=he] .nh-line{padding-bottom:.16em;margin-bottom:-.16em}
   })();
 
   applyLang(lang);
+  document.addEventListener('DOMContentLoaded', function () { applyLang(lang); });
 })();
 </script>
 <!-- EXPLORE TEL AVIV (opens over the page) -->
@@ -1738,7 +1739,7 @@ html[lang=he] .nh-line{padding-bottom:.16em;margin-bottom:-.16em}
     var mx = Math.max(0, (s * lw - VW) / 2), my = Math.max(0, (s * lh - VH) / 2), extra = pick && phone() ? VH * 0.6 : 0;
     return { s: s, x: Math.max(-mx, Math.min(mx, x)), y: Math.max(-my - extra, Math.min(my, y)) };
   }
-  function set(s, x, y) { anim++; st = clamp(s, x, y); schedule(); }
+  function set(s, x, y) { anim++; st = clamp(s, x, y); schedule(); nudge(); }
   // smooth flights, done by hand so a drag interrupts them at once
   function fly(s, x, y, ms) {
     var id = ++anim, to = clamp(s, x, y), from = { s: st.s, x: st.x, y: st.y }, t0 = performance.now(), dur = reduce ? 1 : (ms || 850);
@@ -1752,6 +1753,18 @@ html[lang=he] .nh-line{padding-bottom:.16em;margin-bottom:-.16em}
   }
   // put map point (nx, ny) at view point (vx, vy)
   function aim(nx, ny, s, vx, vy) { fly(s, vx - VW / 2 - s * (nx * lw - lw / 2), vy - VH / 2 - s * (ny * lh - lh / 2)); }
+  // the main view: the 8 live areas, framed. The map opens here, the house button and closing an area come back here,
+  // and after a few seconds without touching the map it glides back here by itself
+  var LB = (function () { var L = AREAS.filter(function (a) { return a.k === 'live'; }); return [Math.min.apply(0, L.map(function (a) { return a.box[0]; })), Math.min.apply(0, L.map(function (a) { return a.box[1]; })), Math.max.apply(0, L.map(function (a) { return a.box[2]; })), Math.max.apply(0, L.map(function (a) { return a.box[3]; }))]; })();
+  function homeView() {
+    var ph = phone(), cx = ph ? VW / 2 : VW * 0.44, cy = ph ? VH * 0.5 : VH * 0.55;
+    var s = Math.max(1, Math.min(MAXZ, Math.min((ph ? 0.86 : 0.76) * VW / ((LB[2] - LB[0]) * lw), (ph ? 0.7 : 0.6) * VH / ((LB[3] - LB[1]) * lh))));
+    var nx = (LB[0] + LB[2]) / 2, ny = (LB[1] + LB[3]) / 2;
+    return { s: s, x: cx - VW / 2 - s * (nx * lw - lw / 2), y: cy - VH / 2 - s * (ny * lh - lh / 2) };
+  }
+  function goHome(ms) { var h = homeView(); fly(h.s, h.x, h.y, ms); }
+  var idle;
+  function nudge() { clearTimeout(idle); idle = setTimeout(function () { if (shown && !pick && !Object.keys(pts).length) goHome(1100); }, 4000); }
   function visible() { return phone() ? { cx: VW / 2, cy: VH * 0.2, w: VW, h: VH * 0.36 } : { cx: VW / 2, cy: VH / 2, w: VW, h: VH }; }
 
   /* ── gestures: one pointer drags, two pointers pinch, a press without moving is a tap ── */
@@ -1817,10 +1830,10 @@ html[lang=he] .nh-line{padding-bottom:.16em;margin-bottom:-.16em}
   }
 
   /* ── buttons ── */
-  function zoomBy(k) { var s = clamp(st.s * k, 0, 0).s, r = s / st.s; fly(s, st.x * r, st.y * r, 420); }
+  function zoomBy(k) { var s = clamp(st.s * k, 0, 0).s, r = s / st.s; fly(s, st.x * r, st.y * r, 420); nudge(); }
   root.querySelector('[data-z="in"]').addEventListener('click', function () { zoomBy(1.5); });
   root.querySelector('[data-z="out"]').addEventListener('click', function () { zoomBy(1 / 1.5); });
-  root.querySelector('[data-z="home"]').addEventListener('click', function () { close(true); fly(1, 0, 0, 700); });
+  root.querySelector('[data-z="home"]').addEventListener('click', function () { close(true); goHome(700); });
   root.querySelector('.xp-close').addEventListener('click', function () { close(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && shown) hide(); });
 
@@ -1832,7 +1845,7 @@ html[lang=he] .nh-line{padding-bottom:.16em;margin-bottom:-.16em}
       if (window.__lenis) window.__lenis.stop();
       document.documentElement.classList.add('xp-open');
       root.classList.add('open');
-      names(); close(true); size(); set(1, 0, 0);
+      names(); close(true); size(); var h0 = homeView(); anim++; st = clamp(h0.s, h0.x, h0.y); schedule();
       setTimeout(function () { xBtn.focus({ preventScroll: true }); }, 50);
     }
     if (name) setTimeout(function () { open(name); }, reduce ? 0 : 280);
@@ -1895,7 +1908,7 @@ html[lang=he] .nh-line{padding-bottom:.16em;margin-bottom:-.16em}
     if (!pick) return;
     pick = null; root.classList.remove('picked', 'soon'); mark(null);
     for (var k in labs) labs[k].classList.remove('on');
-    if (!quiet) fly(Math.min(st.s, 1.6), st.x, st.y, 600);
+    if (!quiet) goHome(700);
   }
 
   /* ── the neighbourhood cards above open their area here ── */
