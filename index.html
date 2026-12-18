@@ -941,11 +941,46 @@ html[lang=he] .nh-line{padding-bottom:.16em;margin-bottom:-.16em}
 </style>
 <script>(function(){try{if(sessionStorage.getItem('baita_in')&&!/[?&]for=/.test(location.search))document.documentElement.classList.add('back');}catch(e){}})();</script>
 <style>
+/* reload: a short, lively entrance (about one second) */
 html.back .pre{display:none!important}
-html.back .nav-in{animation-delay:0s!important;animation-duration:.45s!important}
-html.back .nh-in{animation-delay:.12s!important;animation-duration:.6s!important}
-html.back .nh-line>span{animation-delay:calc(var(--d,1.6s) - 1.5s)!important}
-html.back .brand-word i{animation:dotRoll 1s cubic-bezier(.2,.75,.3,1) .1s both}
+html.back .nav-in{animation:none!important;opacity:1}
+html.back .brand-word{display:inline-block;animation:bkPop .7s cubic-bezier(.34,1.56,.64,1) both}
+html.back .brand-word i{animation:dotRoll 1s cubic-bezier(.2,.75,.3,1) .15s both}
+html.back .nav-links>*{animation:bkDrop .55s cubic-bezier(.2,.8,.2,1) both}
+html.back .nav-links>*:nth-child(1){animation-delay:.05s}html.back .nav-links>*:nth-child(2){animation-delay:.1s}
+html.back .nav-links>*:nth-child(3){animation-delay:.15s}html.back .nav-links>*:nth-child(4){animation-delay:.2s}
+html.back .nav-links>*:nth-child(5){animation-delay:.25s}html.back .nav-links>*:nth-child(6){animation-delay:.3s}
+html.back .nav-links>*:nth-child(7){animation-delay:.35s}
+html.back .nh-glow{animation:bkGlow 1.4s cubic-bezier(.2,.8,.2,1) both}
+html.back .msw.nh-in{animation:bkPop .65s cubic-bezier(.34,1.56,.64,1) .12s both!important}
+html.back .nh-line>span{animation-delay:calc(var(--d,1.6s) - 1.35s)!important}
+html.back .nh-side.nh-in{animation:none!important;opacity:1}
+html.back .nh-lead{animation:bkRise .7s cubic-bezier(.2,.8,.2,1) .5s both}
+html.back .nh-btns>*{animation:bkRise .7s cubic-bezier(.2,.8,.2,1) both}
+html.back .nh-btns>*:nth-child(1){animation-delay:.6s}html.back .nh-btns>*:nth-child(2){animation-delay:.68s}
+html.back .nh-go-ic{animation:bkSpin .8s cubic-bezier(.34,1.56,.64,1) .75s both}
+html.back .nh-sub{animation:bkRise .6s cubic-bezier(.2,.8,.2,1) .78s both}
+html.back .nh-row2 .nh-line{overflow:visible}
+html.back .nh-l2{animation:bkFast .95s cubic-bezier(.16,1,.3,1) .5s both!important}
+html.back[dir=rtl] .nh-l2{animation-name:bkFastR!important}
+@keyframes bkFast{0%{opacity:0;transform:translateX(70vw) skewX(-28deg);filter:blur(8px);text-shadow:60px 0 0 rgba(255,90,31,.35),130px 0 0 rgba(255,90,31,.18),210px 0 0 rgba(255,90,31,.07)}
+  8%{opacity:1}
+  50%{transform:translateX(-3%) skewX(14deg);filter:blur(0);text-shadow:14px 0 0 rgba(255,90,31,.25),30px 0 0 rgba(255,90,31,.1),46px 0 0 rgba(255,90,31,0)}
+  68%{transform:translateX(1.2%) skewX(-5deg);text-shadow:none}
+  84%{transform:translateX(-.4%) skewX(1.5deg)}
+  100%{opacity:1;transform:none;filter:none;text-shadow:none}}
+@keyframes bkFastR{0%{opacity:0;transform:translateX(-70vw) skewX(28deg);filter:blur(8px);text-shadow:-60px 0 0 rgba(255,90,31,.35),-130px 0 0 rgba(255,90,31,.18),-210px 0 0 rgba(255,90,31,.07)}
+  8%{opacity:1}
+  50%{transform:translateX(3%) skewX(-14deg);filter:blur(0);text-shadow:-14px 0 0 rgba(255,90,31,.25),-30px 0 0 rgba(255,90,31,.1),-46px 0 0 rgba(255,90,31,0)}
+  68%{transform:translateX(-1.2%) skewX(5deg);text-shadow:none}
+  84%{transform:translateX(.4%) skewX(-1.5deg)}
+  100%{opacity:1;transform:none;filter:none;text-shadow:none}}
+@keyframes bkPop{0%{opacity:0;transform:scale(.6);filter:blur(6px)}100%{opacity:1;transform:none;filter:none}}
+@keyframes bkDrop{0%{opacity:0;transform:translateY(-16px);filter:blur(4px)}100%{opacity:1;transform:none;filter:none}}
+@keyframes bkRise{0%{opacity:0;transform:translateY(22px);filter:blur(8px)}100%{opacity:1;transform:none;filter:none}}
+@keyframes bkSpin{0%{transform:rotate(-180deg) scale(.3)}100%{transform:none}}
+@keyframes bkGlow{0%{opacity:0;transform:translateX(-50%) scale(.6)}100%{opacity:1;transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){html.back *{animation-duration:.01s!important;animation-delay:0s!important}}
 </style>
 </head>
 <body>
