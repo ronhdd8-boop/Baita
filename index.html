@@ -1625,7 +1625,15 @@ html[lang=he] .nh-line{padding-bottom:.16em;margin-bottom:-.16em}
 
   // the map itself: picture tiles like Google Maps, sharper tiles loaded as you zoom in
   var TILES = window.BAITA_TILES || { url: 'img/map/t/', levels: [1024, 2048, 4096, 8192], tile: 512 };
-  var tileUrl = TILES.src || function (k) { return TILES.url + k + '.webp'; };
+  // street names are drawn in the tiles: one set in English, one in Hebrew
+  var tileUrl = TILES.src || function (k) { return (L() === 'he' ? (TILES.urlHe || 'img/map/t-he/') : TILES.url) + k + '.webp'; };
+  var tileLang = null;
+  function tilesLang() {
+    if (tileLang === L()) return;
+    tileLang = L();
+    var b = layer.querySelector('.xp-base'); if (b) b.src = tileUrl('base');
+    tilePanes.forEach(function (p) { if (p) { p.el.innerHTML = ''; p.have = {}; } });
+  }
   layer.insertAdjacentHTML('afterbegin', '<img class="xp-base" alt="" draggable="false" src="' + tileUrl('base') + '"><div class="xp-tl"></div>' +
     '<svg class="xp-hlsvg" viewBox="0 0 1000 ' + (1000 * RATIO).toFixed(1) + '" preserveAspectRatio="none" aria-hidden="true"><path/></svg>');
   var tilePanes = [], hlPath = layer.querySelector('.xp-hlsvg path'), tileBox = layer.querySelector('.xp-tl');
@@ -1636,6 +1644,7 @@ html[lang=he] .nh-line{padding-bottom:.16em;margin-bottom:-.16em}
     hlPath.setAttribute('class', a ? a.k : '');
   }
   function tiles() {
+    tilesLang();
     var dpr = Math.min(window.devicePixelRatio || 1, 2), need = st.s * lw * dpr, L = TILES.levels, li = 0;
     for (var i = 1; i < L.length; i++) { if (L[i - 1] < need * 0.92) li = i; }
     tilePanes.forEach(function (p, i) { if (p) p.el.style.display = i <= li ? '' : 'none'; });
@@ -1807,7 +1816,7 @@ html[lang=he] .nh-line{padding-bottom:.16em;margin-bottom:-.16em}
       if (window.__lenis) window.__lenis.stop();
       document.documentElement.classList.add('xp-open');
       root.classList.add('open');
-      close(true); size(); set(1, 0, 0);
+      names(); close(true); size(); set(1, 0, 0);
       setTimeout(function () { xBtn.focus({ preventScroll: true }); }, 50);
     }
     if (name) setTimeout(function () { open(name); }, reduce ? 0 : 280);
@@ -1881,7 +1890,7 @@ html[lang=he] .nh-line{padding-bottom:.16em;margin-bottom:-.16em}
     });
   });
   // follow the page language
-  new MutationObserver(function () { names(); if (pick) open(pick); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  new MutationObserver(function () { names(); if (pick) open(pick); if (shown) tiles(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { if (shown) size(); }, 80); });
   size();
 })();
