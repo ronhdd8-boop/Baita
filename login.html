@@ -207,7 +207,7 @@ footer a{text-decoration:none}
   var token = null; try { token = localStorage.getItem('baita_token'); } catch (e) {}
   if (token) {
     fetch(API + '/users/me', { headers: { Authorization: 'Bearer ' + token } })
-      .then(function (r) { if (r.ok) location.replace('account.html'); }).catch(function () {});
+      .then(function (r) { if (r.ok) location.replace('/app/'); }).catch(function () {});
   }
 
   var pwd = document.getElementById('l-pwd'), sp = document.getElementById('show-pwd');
@@ -228,7 +228,7 @@ footer a{text-decoration:none}
       .then(function (d) {
         if (d.success && d.token) {
           try { localStorage.setItem('baita_token', d.token); } catch (x) {}
-          location.href = 'account.html';
+          location.href = '/app/';
         } else { fail(/many/i.test(d.error || '') ? MSG[lang].many : MSG[lang].bad); btn.disabled = false; btn.innerHTML = label; }
       })
       .catch(function () { fail(MSG[lang].conn); btn.disabled = false; btn.innerHTML = label; });

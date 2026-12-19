@@ -541,6 +541,19 @@ def my_saved(authorization: Optional[str] = Header(None)):
     return {"ids": [r["id"] for r in rows], "listings": [dict(_card(dict(r)), is_active=r["is_active"]) for r in rows]}
 
 
+@router.get("/me/saved-by")
+def saved_by(authorization: Optional[str] = Header(None)):
+    """Owner side: who saved one of my flats (newest first)."""
+    me = member(authorization)
+    conn = engine.get_db(); cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
+    cur.execute("""SELECT s.user_id, s.listing_id, s.created_at AS at, u.full_name AS name
+                   FROM saved_listings s JOIN listings l ON l.id = s.listing_id JOIN users u ON u.id = s.user_id
+                   WHERE l.owner_id = %s AND s.user_id <> %s ORDER BY s.created_at DESC LIMIT 300""", (me["id"], me["id"]))
+    rows = cur.fetchall(); cur.close(); conn.close()
+    return {"saved_by": [{"user_id": r["user_id"], "listing_id": r["listing_id"], "name": r["name"],
+                          "at": r["at"].isoformat() if r["at"] else None} for r in rows]}
+
+
 @router.post("/me/saved/{lid}")
 def save(lid: str, authorization: Optional[str] = Header(None)):
     me = member(authorization)

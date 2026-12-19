@@ -257,7 +257,7 @@ footer a{text-decoration:none}
 
   // Already signed in? Go to the personal space
   var token = null; try { token = localStorage.getItem('baita_token'); } catch (e) {}
-  if (token) fetch(API + '/users/me', { headers: { Authorization: 'Bearer ' + token } }).then(function (r) { if (r.ok) location.replace('account.html'); }).catch(function () {});
+  if (token) fetch(API + '/users/me', { headers: { Authorization: 'Bearer ' + token } }).then(function (r) { if (r.ok) location.replace('/app/'); }).catch(function () {});
 
   var rules = { 'f-first': function (v) { return v.length > 0; }, 'f-last': function (v) { return v.length > 0; },
     'f-email': function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }, 'f-phone': function (v) { return /^\d{7,12}$/.test(v.replace(/[\s-]/g, '')); } };
@@ -302,7 +302,7 @@ footer a{text-decoration:none}
     }).then(function (r) { return r.json(); }).then(function (d) {
       if (d.success && d.token) {
         try { localStorage.setItem('baita_token', d.token); localStorage.setItem('baita_welcome', '1'); } catch (x) {}
-        location.href = 'account.html';
+        location.href = '/app/';
       } else {
         fail(/already exists/i.test(d.error || '') ? MSG[lang].exists : MSG[lang].wrong);
         btn.disabled = false; btn.innerHTML = label;
