@@ -13,7 +13,9 @@
 <style>
 :root{--ink:#1C1633;--cream:#FFF4E8;--tang:#FF5A1F;--sun:#FFC83D;--muted:#6B6480;--line:rgba(28,22,51,.12)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--cream);font-family:Rubik,system-ui,sans-serif;color:var(--ink)}
+html,body{margin:0;height:100%;font-family:Rubik,system-ui,sans-serif;color:var(--ink)}
+/* Under the bottom bar the page is white, so it runs into Safari's toolbar with no cream strip */
+html{background:linear-gradient(#FFF4E8 50%,#fff 50%)}body{background:transparent}
 button,input{font-family:inherit}
 .d{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;letter-spacing:-.05em}
 .o{color:var(--tang)}
@@ -22,6 +24,7 @@ button,input{font-family:inherit}
 .screen.on{display:block}
 .screen::-webkit-scrollbar{display:none}
 .tabs{position:absolute;left:0;right:0;bottom:0;height:calc(66px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:#fff;border-top:1px solid rgba(28,22,51,.08);display:flex;justify-content:center;gap:12px;padding-top:9px;z-index:5;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.tabs::after{content:"";position:absolute;left:0;right:0;top:100%;height:120px;background:#fff}
 .tabs.hide{transform:translateY(100%)}
 .tab{position:relative;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:5px;color:#6A6A6A;font:500 12.5px Rubik;cursor:pointer;width:84px}
 .tab svg{width:27px;height:27px;stroke-width:1.8}
