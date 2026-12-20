@@ -18,13 +18,15 @@ button,input{font-family:inherit}
 .d{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;letter-spacing:-.05em}
 .o{color:var(--tang)}
 .app{position:relative;max-width:520px;margin:0 auto;height:100%;height:100dvh;overflow:hidden;background:var(--cream)}
-.screen{position:absolute;inset:0 0 calc(76px + env(safe-area-inset-bottom));overflow-y:auto;display:none;padding:calc(14px + env(safe-area-inset-top)) 18px 30px;-webkit-overflow-scrolling:touch}
+.screen{position:absolute;inset:0;padding-bottom:calc(96px + env(safe-area-inset-bottom))!important;overflow-y:auto;display:none;padding:calc(14px + env(safe-area-inset-top)) 18px 30px;-webkit-overflow-scrolling:touch}
 .screen.on{display:block}
 .screen::-webkit-scrollbar{display:none}
-.tabs{position:absolute;left:0;right:0;bottom:0;height:calc(76px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding-top:9px;z-index:5}
-.tab{position:relative;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--muted);font:800 11.5px Rubik;cursor:pointer;width:80px}
-.tab svg{width:25px;height:25px}
-.tab.on{color:var(--tang)}
+.tabs{position:absolute;left:0;right:0;bottom:0;height:calc(66px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:#fff;border-top:1px solid rgba(28,22,51,.08);display:flex;justify-content:center;gap:12px;padding-top:9px;z-index:5;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.tabs.hide{transform:translateY(100%)}
+.tab{position:relative;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:5px;color:#6A6A6A;font:500 12.5px Rubik;cursor:pointer;width:84px}
+.tab svg{width:27px;height:27px;stroke-width:1.8}
+body.in .tabs{gap:2px}body.in .tab{width:76px}
+.tab.on{color:var(--tang);font-weight:800}
 body.in .tab.out,body:not(.in) .tab.in{display:none}
 .badge{position:absolute;top:-3px;right:18px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--tang);color:#fff;font:800 10px/18px Rubik;text-align:center}
 .badge:empty{display:none}
@@ -506,6 +508,10 @@ async function loadProfile(){
   }catch(e){}
 }
 
+// The tab bar hides while you scroll down and comes back when you scroll up
+document.querySelectorAll('.screen').forEach(sc=>{let last=0;sc.addEventListener('scroll',()=>{const y=sc.scrollTop,bar=document.querySelector('.tabs');
+  if(y<40||y<last-6)bar.classList.remove('hide');else if(y>last+6)bar.classList.add('hide');last=y;},{passive:true});});
+const _go=go;go=function(id){document.querySelector('.tabs').classList.remove('hide');_go(id);};
 // ── start ──
 setMode('in');loadMe().then(()=>{const t=(location.hash||'').slice(1);if(['foryou','login','messages','profile'].includes(t)&&(token||!['messages','profile'].includes(t)))go(t);});
 loadFlats();
