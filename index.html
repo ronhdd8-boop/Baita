@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<script>try{if(localStorage.getItem('baita_token')&&!/[?&]home=/.test(location.search)){location.replace('/app/'+location.hash)}}catch(e){}</script>
+<script>try{if(!/[?&]home=/.test(location.search)&&!location.hash){var t=localStorage.getItem('baita_token')?'/app/':'/app/explore';if(!localStorage.getItem('baita_mode'))localStorage.setItem('baita_mode','seeker');if(sessionStorage.getItem('baita_intro')){location.replace(t)}else{sessionStorage.setItem('baita_intro','1');document.documentElement.className+=' go-app';setTimeout(function(){location.replace(t)},2100)}}}catch(e){}</script><style>html.go-app body>*:not(.pre){visibility:hidden!important}html.go-app .pre{display:flex!important;background:#FFF4E8!important;animation:none!important;opacity:1!important}html.go-app .pre svg{animation:none!important;width:140px!important;height:auto!important}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Baita - Your next home, faster. The rental app made for Tel Aviv.</title>
 <meta name="description" content="Baita is the rental app made for Tel Aviv. Set your search once and get a notification the minute a flat that fits goes online. Free.">
