@@ -275,6 +275,58 @@ html.intro .pre{overflow:hidden!important;clip-path:inset(0);contain:strict}
 /* exponential zoom: constant perceived speed, accelerating as we cross the doorway */
 @keyframes stepIn{0%{transform:scale(1)}15%{transform:scale(1.22)}32%{transform:scale(1.9)}50%{transform:scale(3.6)}66%{transform:scale(7.5)}80%{transform:scale(15)}91%{transform:scale(28)}100%{transform:scale(46)}}
 
+
+/* profile, like the app, a bit playful */
+.phead{display:flex;align-items:center;gap:10px;margin:2px 0 16px}
+.phead h1{font-size:34px;margin:0;flex:1}
+.pbadge{width:42px;height:42px;border-radius:50%;background:var(--sun);display:grid;place-items:center;color:var(--ink);transition:transform .2s}
+.pbadge svg{width:20px;height:20px}.pbadge:active{transform:rotate(-12deg) scale(.92)}
+.palert{height:42px;padding:0 15px 0 13px;border:0;border-radius:999px;background:#fff;display:flex;align-items:center;gap:8px;font:800 13px Rubik;color:#178A4C;cursor:pointer}
+.palert i{width:8px;height:8px;border-radius:50%;background:#22B566;box-shadow:0 0 0 0 rgba(34,181,102,.5);animation:ping 1.8s infinite}
+.palert.off{color:var(--muted)}.palert.off i{background:#bbb;animation:none}
+@keyframes ping{70%{box-shadow:0 0 0 8px rgba(34,181,102,0)}100%{box-shadow:0 0 0 0 rgba(34,181,102,0)}}
+.pcard{display:flex;align-items:center;gap:14px;background:#fff;border-radius:30px;padding:22px 18px;box-shadow:0 10px 30px rgba(28,22,51,.06)}
+.pme{flex:1.1;display:flex;flex-direction:column;align-items:center;text-align:center}
+.pav{width:104px;height:104px;border-radius:50%;background:var(--tang) center/cover;color:var(--ink);display:grid;place-items:center;font:800 38px 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em;animation:pop .7s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes pop{0%{transform:scale(.4) rotate(-20deg);opacity:0}100%{transform:none;opacity:1}}
+.pme b{font-size:27px;margin-top:12px}.pme span{font:500 13px Rubik;color:var(--muted);margin-top:3px}
+.pstats{flex:1;display:flex;flex-direction:column}
+.pstats a{padding:11px 2px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;display:flex;flex-direction:column}
+.pstats a:last-child{border-bottom:0}
+.pstats b{font:800 25px 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em;line-height:1}
+.pstats span{font:500 14px Rubik;margin-top:4px}
+.prow{width:100%;display:flex;align-items:center;gap:10px;margin:14px 0;padding:16px 14px 16px 20px;border:0;border-radius:24px;background:#fff;cursor:pointer;color:var(--ink);text-align:left;transition:transform .15s}
+.prow:active,.phoods:active,.pbaiter:active{transform:scale(.98)}
+.prow b{font-size:21px;letter-spacing:-.04em}
+.prow span{flex:1;font:500 12.5px Rubik;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow i{width:38px;height:38px;border-radius:50%;background:var(--cream);display:grid;place-items:center;flex:none}
+.prow i svg{width:16px;height:16px}
+.phoods{display:block;background:#fff;border-radius:30px;padding:20px 20px 0;color:var(--ink);text-decoration:none;overflow:hidden;transition:transform .15s}
+.ph-t{display:flex;align-items:flex-start;gap:10px}
+.ph-t b{flex:1;font-size:23px;line-height:1.1;letter-spacing:-.04em}
+.ph-t em{font:800 10.5px Rubik;letter-spacing:.1em;font-style:normal;background:var(--ink);color:#fff;border-radius:999px;padding:5px 10px}
+.phoods>span{display:block;font:400 14.5px/1.45 Rubik;color:var(--muted);margin:6px 0 0}
+.fan{position:relative;height:160px;margin-top:10px}
+.fan img{position:absolute;bottom:-14px;width:46%;aspect-ratio:1/1.05;object-fit:cover;border-radius:18px;border:4px solid #fff;box-shadow:0 8px 20px rgba(28,22,51,.14);transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+.fan img:nth-child(1){left:6%;transform:rotate(-9deg)}
+.fan img:nth-child(2){left:27%;z-index:2;bottom:-4px}
+.fan img:nth-child(3){right:6%;transform:rotate(9deg)}
+#profile.on .fan img:nth-child(1){animation:fanL .8s .15s cubic-bezier(.3,1.4,.5,1) both}
+#profile.on .fan img:nth-child(3){animation:fanR .8s .15s cubic-bezier(.3,1.4,.5,1) both}
+#profile.on .fan img:nth-child(2){animation:fanC .8s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes fanL{from{transform:translateX(60%) rotate(0)}}@keyframes fanR{from{transform:translateX(-60%) rotate(0)}}@keyframes fanC{from{transform:translateY(40px)}}
+.pbaiter{display:flex;align-items:center;gap:14px;margin:14px 0;padding:16px 18px;border-radius:24px;background:var(--ink);color:#fff;text-decoration:none;transition:transform .15s}
+.pbaiter i{width:46px;height:46px;border-radius:50%;background:var(--sun);color:var(--ink);display:grid;place-items:center;flex:none;animation:wob 3s ease-in-out infinite}
+.pbaiter i svg{width:22px;height:22px}
+@keyframes wob{0%,80%,100%{transform:none}86%{transform:rotate(-14deg)}92%{transform:rotate(10deg)}}
+.pbaiter div{flex:1;display:flex;flex-direction:column}.pbaiter b{font:800 16.5px Rubik}.pbaiter span{font:500 13px Rubik;color:#CFC8E6;margin-top:2px}
+.pbaiter u{text-decoration:none;font-size:22px;color:#CFC8E6}
+.pmenu{background:#fff;border-radius:24px;padding:4px 18px}
+.pmenu a{display:flex;align-items:center;gap:14px;padding:17px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;font:800 16px Rubik}
+.pmenu a:last-child{border-bottom:0}
+.pmenu svg{width:21px;height:21px;flex:none}
+.pmenu u{margin-left:auto;text-decoration:none;color:var(--muted);font-size:20px}
+.pmenu a.out{color:#D93A1A}
 </style>
 </head>
 <body>
@@ -362,17 +414,31 @@ html.intro .pre{overflow:hidden!important;clip-path:inset(0);contain:strict}
 </section>
 
 <section class="screen" id="profile">
-  <div class="top"><a class="d logo" href="/">baita<span class="o">.</span></a><a class="qbtn" href="/?home=1" aria-label="What is Baita?">?</a></div>
-  <div class="pf"><div class="av" id="pfav"></div><b class="d" id="pfname"></b><span>Tel Aviv · Looking</span></div>
-  <div class="card2"><div class="k"><span>My search</span><a onclick="startOb()">Edit</a></div><div class="v d" id="pfv">Not set yet<span class="o">.</span></div><div class="s" id="pfs">Set it and Baita picks flats for you</div></div>
-  <div class="menu">
-    <a href="#" onclick="go('foryou');return false"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></i>Picked for me<u>›</u></a>
-    <a href="/app/saved"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z"/></svg></i>Saved flats<u>›</u></a>
-    <a href="/app/visits"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></i>My visits<u>›</u></a>
-    <a href="/app/alerts"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></i>Notifications<u>›</u></a>
-    <a href="/app/settings"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg></i>Settings<u>›</u></a>
+  <div class="phead"><h1 class="d">Profile<span class="o">.</span></h1>
+    <a class="pbadge" href="/app/baiter" aria-label="Become a Baiter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5"/><path d="m9 13-1.5 8L12 19l4.5 2L15 13"/></svg></a>
+    <button class="palert" id="palert" onclick="startOb()"><i></i><span id="palertt">Alerts on</span></button></div>
+  <div class="pcard">
+    <div class="pme"><div class="pav" id="pfav"></div><b class="d" id="pfname"></b><span>Tel Aviv · Looking</span></div>
+    <div class="pstats">
+      <a href="/app/saved"><b id="st-saved">0</b><span>Saved</span></a>
+      <a href="#" onclick="startOb();return false"><b id="st-areas">0</b><span>Areas</span></a>
+      <a href="/app/post"><b id="st-flats">0</b><span>My flats</span></a>
+    </div>
   </div>
-  <button class="logout" onclick="logOut()">Log out</button>
+  <button class="prow" onclick="startOb()"><b class="d">My search</b><span id="pfs"></span><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></i></button>
+  <a class="phoods" href="#" onclick="go('explore');setTimeout(()=>{const h=document.querySelector('#explore .hoods');h&&h.scrollIntoView({behavior:'smooth',block:'center'})},250);return false">
+    <div class="ph-t"><b class="d">Introducing the neighbourhoods</b><em>NEW</em></div>
+    <span>Eight areas to start with. Tap one to see its flats.</span>
+    <div class="fan"><img src="/img/hood-jaffa.jpg" alt=""><img src="/img/hood-florentin.jpg" alt=""><img src="/img/hood-neve-tzedek.jpg" alt=""></div>
+  </a>
+  <a class="pbaiter" href="/app/baiter"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5"/><path d="m9 13-1.5 8L12 19l4.5 2L15 13"/></svg></i><div><b>Become a Baiter</b><span>Top of For you · Verified badge</span></div><u>›</u></a>
+  <div class="pmenu">
+    <a href="/app/settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>Settings<u>›</u></a>
+    <a href="mailto:hello@baitaa.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>Get help<u>›</u></a>
+    <a href="/app/privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Privacy<u>›</u></a>
+    <a href="/app/privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V4M4 4h13l-2 4 2 4H4"/></svg>Legal<u>›</u></a>
+    <a href="#" class="out" onclick="logOut();return false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Sign out</a>
+  </div>
 </section>
 
 <div class="ob" id="ob" aria-hidden="true">
@@ -577,12 +643,15 @@ async function loadConvs(){
 // ── profile ──
 async function loadProfile(){
   if(!me)await loadMe();if(!me)return;
-  $('pfname').textContent=(me.full_name||'').split(' ')[0];
-  const av=$('pfav');if(me.photo_url){av.style.backgroundImage=`url("${me.photo_url.replace(/"/g,'')}")`;av.textContent='';}else av.textContent=(me.full_name||'b')[0];
-  try{const a=await api('/v1/me/alerts');const h=a.neighborhoods||[];
-    if(h.length||a.budget_max||(a.rooms||[]).length){$('pfv').innerHTML=esc(h.length?h.map(short).join(', '):'All Tel Aviv')+'<span class="o">.</span>';
-      $('pfs').textContent=[(a.rooms||[]).length?a.rooms.join(' / ')+' rooms':null,a.budget_max?'up to '+money(a.budget_max):null,a.alerts_on?'notifications on':null].filter(Boolean).join(' · ');}
+  const nm=me.full_name||'';$('pfname').textContent=nm.split(' ')[0];
+  const av=$('pfav');if(me.photo_url){av.style.backgroundImage=`url("${me.photo_url.replace(/"/g,'')}")`;av.textContent='';}else av.textContent=nm.split(' ').filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('')||'b';
+  const tick=(id,n)=>{const el=$(id);let i=0;n=+n||0;el.textContent='0';if(!n)return;const t=setInterval(()=>{el.textContent=++i;if(i>=n)clearInterval(t)},Math.max(40,400/n));};
+  tick('st-saved',saved.size);
+  try{const a=await api('/v1/me/alerts');const h=a.neighborhoods||[];tick('st-areas',h.length);
+    $('palert').classList.toggle('off',!a.alerts_on);$('palertt').textContent=a.alerts_on?'Alerts on':'Alerts off';
+    $('pfs').textContent=(h.length||a.budget_max||(a.rooms||[]).length)?'':'Not set yet';
   }catch(e){}
+  try{const r=await api('/v1/me/listings');tick('st-flats',(r.listings||[]).length);}catch(e){}
 }
 
 // The tab bar hides while you scroll down and comes back when you scroll up
