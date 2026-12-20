@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Baita - Your next home, faster. The rental app made for Tel Aviv.</title>
+<meta name="description" content="Baita is the rental app made for Tel Aviv. Set your search once and get a notification the minute a flat that fits goes online. Free.">
+<meta name="theme-color" content="#FFF4E8">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Rubik:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1C1633;--cream:#FFF4E8;--tang:#FF5A1F;--sun:#FFC83D;--muted:#6B6480;--line:rgba(28,22,51,.12)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--cream);font-family:Rubik,system-ui,sans-serif;color:var(--ink)}
+button,input{font-family:inherit}
+.d{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;letter-spacing:-.05em}
+.o{color:var(--tang)}
+.app{position:relative;max-width:520px;margin:0 auto;height:100%;height:100dvh;overflow:hidden;background:var(--cream)}
+.screen{position:absolute;inset:0 0 calc(76px + env(safe-area-inset-bottom));overflow-y:auto;display:none;padding:calc(14px + env(safe-area-inset-top)) 18px 30px;-webkit-overflow-scrolling:touch}
+.screen.on{display:block}
+.screen::-webkit-scrollbar{display:none}
+.tabs{position:absolute;left:0;right:0;bottom:0;height:calc(76px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding-top:9px;z-index:5}
+.tab{position:relative;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--muted);font:800 11.5px Rubik;cursor:pointer;width:80px}
+.tab svg{width:25px;height:25px}
+.tab.on{color:var(--tang)}
+body.in .tab.out,body:not(.in) .tab.in{display:none}
+.badge{position:absolute;top:-3px;right:18px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--tang);color:#fff;font:800 10px/18px Rubik;text-align:center}
+.badge:empty{display:none}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.logo{font-size:30px;color:var(--ink);text-decoration:none}
+.qbtn{width:42px;height:42px;border-radius:50%;border:1.5px solid var(--line);background:#fff;display:grid;place-items:center;font:800 20px 'Bricolage Grotesque';color:var(--ink);text-decoration:none}
+/* search + filters */
+.search{display:flex;align-items:center;gap:12px;width:100%;height:62px;border-radius:999px;background:#fff;border:0;box-shadow:0 8px 24px -10px rgba(28,22,51,.25);padding:0 8px 0 20px;text-align:left;cursor:pointer;color:var(--ink)}
+.search .t{flex:1;min-width:0}.search .t b{display:block;font:800 15px Rubik}
+.search .t span{display:block;font:500 12px Rubik;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.search .f{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;flex:none}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:14px -18px 0;padding:0 18px 4px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:40px;padding:0 15px;border-radius:999px;background:#fff;border:1px solid var(--line);font:800 13px Rubik;color:var(--ink);cursor:pointer}
+.chip.on{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+.wib{display:flex;align-items:center;gap:12px;margin-top:16px;padding:12px;border-radius:24px;background:var(--sun);color:var(--ink);text-decoration:none}
+.wib img{width:64px;height:64px;border-radius:16px;object-fit:cover;flex:none}
+.wib b{display:block;font:800 19px/1 'Bricolage Grotesque';letter-spacing:-.04em}
+.wib span{display:block;font:500 12.5px/1.35 Rubik;margin-top:4px;color:#3a3150}
+.wib u{margin-left:auto;flex:none;width:38px;height:38px;border-radius:50%;background:var(--ink);color:var(--cream);display:grid;place-items:center}
+.hoods{display:flex;gap:10px;overflow-x:auto;margin:18px -18px 0;padding:0 18px 4px}
+.hoods::-webkit-scrollbar{display:none}
+.hood{flex:none;width:112px;border:0;background:none;padding:0;cursor:pointer;text-align:left;color:var(--ink)}
+.hood img{width:112px;height:84px;object-fit:cover;border-radius:18px;display:block;border:2.5px solid transparent}
+.hood span{display:block;font:800 12px Rubik;margin-top:6px}
+.hood.on img{border-color:var(--tang)}
+.sec{display:flex;align-items:baseline;justify-content:space-between;margin:24px 0 12px}
+.sec h2{margin:0;font-size:24px}.sec small{font:500 13px Rubik;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px}
+.card{display:block;color:var(--ink);text-decoration:none;min-width:0}
+.ph{position:relative;aspect-ratio:1/1.08;border-radius:18px;overflow:hidden;background:#E9DDCB}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .ini{position:absolute;inset:0;display:grid;place-items:center;font:800 18px 'Bricolage Grotesque';color:var(--ink);opacity:.5;text-align:center;padding:10px}
+.tag{position:absolute;top:8px;left:8px;height:24px;padding:0 10px;border-radius:999px;font:800 11px Rubik;display:flex;align-items:center}
+.heart{position:absolute;top:7px;right:7px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.92);border:0;display:grid;place-items:center;cursor:pointer}
+.heart svg{width:16px;height:16px}.heart.on svg{fill:var(--tang);stroke:var(--tang)}
+.card b{display:block;font:800 14px Rubik;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .m{display:block;font:500 12.5px Rubik;color:var(--muted);margin-top:2px}
+.card .p{display:block;font:800 17px 'Bricolage Grotesque';letter-spacing:-.03em;margin-top:3px}
+.card .p small{font:500 11px Rubik;color:var(--muted);letter-spacing:0}
+.card .w{display:flex;align-items:center;gap:6px;margin-top:6px;font:800 11.5px Rubik;color:var(--tang)}
+.card .w::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--tang);flex:none}
+.more{display:block;width:100%;height:50px;margin-top:20px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font:800 14px Rubik;color:var(--ink);cursor:pointer}
+.empty{text-align:center;padding:40px 10px;color:var(--muted);font:500 14px/1.5 Rubik}
+.sk{aspect-ratio:1/1.08;border-radius:18px;background:linear-gradient(90deg,#F1E6D6,#FBF3E8,#F1E6D6);background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+/* for you, logged out */
+.stack{position:relative;height:124px;margin:6px 0 22px}
+.nt{position:absolute;left:0;right:0;border-radius:24px;background:#fff;box-shadow:0 18px 34px -22px rgba(28,22,51,.55)}
+.n3{top:30px;left:28px;right:28px;height:84px;opacity:.45}.n2{top:18px;left:14px;right:14px;height:88px;opacity:.75}
+.n1{top:0;height:96px;display:flex;align-items:center;gap:14px;padding:0 16px;animation:drop 1s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes drop{from{transform:translateY(-30px);opacity:0}}
+.nt-ic{width:52px;height:52px;border-radius:13px;flex:none}
+.nt-tx{flex:1;min-width:0}.nt-top{display:flex;justify-content:space-between;font:500 11px Rubik;color:var(--muted);margin-bottom:2px}
+.nt-top b{font:800 11px Rubik;letter-spacing:.06em;text-transform:uppercase}
+.nt-tx>b{display:block;font:800 15px Rubik}.nt-tx>span{font:500 13px Rubik;color:var(--muted)}
+.h1{font-size:42px;line-height:.95;margin:0}
+.lead{font:500 15px/1.5 Rubik;color:var(--muted);margin:14px 0 22px}
+.steps{list-style:none;margin:0 0 26px;padding:0;display:flex;flex-direction:column;gap:14px}
+.steps li{display:flex;gap:14px;align-items:flex-start}
+.steps i{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font:800 13px Rubik;font-style:normal;flex:none}
+.steps li:last-child i{background:var(--tang);border-color:var(--tang)}
+.steps b{display:block;font:800 15px Rubik;margin-top:4px}.steps span{font:500 13px Rubik;color:var(--muted)}
+.big{width:100%;height:60px;border:0;border-radius:999px;background:var(--tang);color:var(--ink);font:800 17px Rubik;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 24px;cursor:pointer;box-shadow:0 16px 30px -16px rgba(255,90,31,.8)}
+.big u{width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--cream);display:grid;place-items:center}
+.small-l{text-align:center;font:500 13px Rubik;color:var(--muted);margin:14px 0 0}.small-l a{color:var(--ink);font-weight:800}
+/* for you, logged in */
+.fyin{margin-top:6px;background:var(--ink);color:var(--cream);border-radius:30px;padding:26px 22px 22px;text-align:center}
+.fyin h1{font-size:32px;line-height:1;margin:0 0 10px}.fyin p{font:500 14px/1.5 Rubik;color:#CFC8E6;margin:0 0 20px}
+.ring{width:96px;height:96px;margin:0 auto 14px;border-radius:50%;background:var(--tang);display:grid;place-items:center}
+.kick{font:800 11.5px Rubik;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:4px 0 8px}
+.crit{display:flex;align-items:flex-start;gap:10px;margin:14px 0 10px}
+.crit-v{flex:1;display:flex;gap:6px;flex-wrap:wrap}
+.crit-v span{height:30px;padding:0 11px;border-radius:999px;background:var(--ink);color:var(--cream);font:800 12px Rubik;display:flex;align-items:center}
+.crit button{flex:none;height:32px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font:800 12px Rubik;cursor:pointer;color:var(--ink)}
+.notifon{display:flex;align-items:center;gap:8px;font:500 12.5px Rubik;color:var(--muted);margin-bottom:18px}
+.notifon i{width:8px;height:8px;border-radius:50%;background:#2BB673;box-shadow:0 0 0 4px rgba(43,182,115,.18)}
+/* login */
+.lg{display:flex;flex-direction:column;align-items:center;padding-top:30px}
+.biglogo{font-size:64px;line-height:1}
+.seg{display:flex;gap:4px;padding:4px;border-radius:999px;background:#fff;border:1px solid var(--line);margin-top:22px}
+.seg button{height:38px;padding:0 20px;border-radius:999px;border:0;background:none;font:800 14px Rubik;color:var(--ink);cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--cream)}
+.lg h1{font-size:26px;margin:18px 0 22px;text-align:center}
+.field{width:100%;height:58px;border-radius:16px;border:1.5px solid rgba(28,22,51,.25);background:#fff;padding:0 18px;font:500 16px Rubik;color:var(--ink);outline:none;margin-bottom:10px}
+.field:focus{border-color:var(--ink)}
+.go{width:100%;height:56px;margin-top:4px;border-radius:16px;border:0;background:var(--tang);color:#fff;font:800 17px Rubik;cursor:pointer}
+.go:disabled{opacity:.6}
+.err{color:#D63E0F;font:800 13px Rubik;margin:2px 0 8px;text-align:center;min-height:16px}
+.swap{margin:14px 0 0;font:500 14px Rubik;color:var(--muted)}.swap a{color:var(--tang);font-weight:800}
+.forgot{margin-top:10px;font:500 13px Rubik;color:var(--muted)}
+.lg .wib{width:100%;margin-top:30px}
+/* messages / profile */
+.pt{font-size:34px;margin:0 0 14px}
+.conv{display:flex;align-items:center;gap:14px;padding:11px 0;color:var(--ink);text-decoration:none}
+.av{font-style:normal;width:56px;height:56px;border-radius:50%;flex:none;display:grid;place-items:center;font:800 20px 'Bricolage Grotesque';color:var(--cream);background:var(--ink)}
+.conv.unread .av{box-shadow:0 0 0 2.5px var(--cream),0 0 0 5px var(--tang)}
+.conv div{flex:1;min-width:0}.conv b{display:block;font:500 15px Rubik}
+.conv span{display:block;font:500 13px Rubik;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.conv.unread b,.conv.unread span{font-weight:800;color:var(--ink)}
+.conv i{width:10px;height:10px;border-radius:50%;background:var(--tang);flex:none}
+.pf{display:flex;flex-direction:column;align-items:center;margin:4px 0 20px}
+.pf .av{width:96px;height:96px;font-size:40px;box-shadow:0 0 0 4px #fff,0 0 0 6px var(--tang);background-size:cover;background-position:center}
+.pf b{font-size:32px;margin-top:14px}.pf span{font:500 14px Rubik;color:var(--muted)}
+.card2{border-radius:24px;background:var(--ink);color:var(--cream);padding:16px 18px;margin-bottom:14px}
+.card2 .k{display:flex;justify-content:space-between;font:800 11px Rubik;letter-spacing:.12em;text-transform:uppercase;color:#A9A2C2}
+.card2 .k a{color:var(--tang);text-decoration:none;cursor:pointer}
+.card2 .v{font-size:24px;margin-top:10px}.card2 .s{font:500 13px Rubik;color:#CFC8E6;margin-top:4px}
+.menu{background:#fff;border-radius:24px;overflow:hidden}
+.menu a{display:flex;align-items:center;gap:14px;padding:15px 16px;color:var(--ink);text-decoration:none;font:800 15px Rubik;border-bottom:1px solid var(--line)}
+.menu a:last-child{border-bottom:0}
+.menu i{width:36px;height:36px;border-radius:50%;background:rgba(255,90,31,.12);display:grid;place-items:center;color:var(--tang)}
+.menu i svg{width:18px;height:18px}.menu u{margin-left:auto;text-decoration:none;color:var(--muted);font-size:20px}
+.logout{width:100%;height:50px;margin-top:14px;border-radius:999px;border:1.5px solid var(--line);background:none;font:800 15px Rubik;color:var(--ink);cursor:pointer}
+/* questions (sign-up and filters) */
+.ob{position:absolute;inset:0;z-index:30;background:var(--cream);display:flex;flex-direction:column;transform:translateY(100%);transition:transform .55s cubic-bezier(.2,.9,.2,1);visibility:hidden}
+.ob.open{transform:none;visibility:visible}
+.ob-top{display:flex;align-items:center;gap:12px;padding:calc(16px + env(safe-area-inset-top)) 18px 6px}
+.ob-back{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;flex:none;color:var(--ink)}
+.ob-bar{flex:1;display:flex;gap:5px}.ob-bar i{flex:1;height:5px;border-radius:3px;background:rgba(28,22,51,.12);overflow:hidden}
+.ob-bar i b{display:block;height:100%;width:0;background:var(--tang);transition:width .5s}.ob-bar i.done b{width:100%}
+.ob-skip{border:0;background:none;font:800 13px Rubik;color:var(--muted);cursor:pointer}
+.ob-body{flex:1;overflow-y:auto;padding:18px 20px 10px}.ob-body::-webkit-scrollbar{display:none}
+.ob-step{animation:obIn .5s cubic-bezier(.2,.9,.2,1) both}
+@keyframes obIn{from{opacity:0;transform:translateX(40px)}}
+.ob-k{font:800 11.5px Rubik;letter-spacing:.14em;text-transform:uppercase;color:var(--tang)}
+.ob-q{font-size:38px;line-height:.95;margin:8px 0 8px}
+.ob-h{font:500 14px/1.45 Rubik;color:var(--muted);margin:0 0 18px}
+.ob-foot{padding:10px 20px calc(18px + env(safe-area-inset-bottom))}
+.ob-next{width:100%;height:58px;border:0;border-radius:999px;background:var(--ink);color:var(--cream);font:800 17px Rubik;display:flex;align-items:center;justify-content:space-between;padding:0 7px 0 24px;cursor:pointer}
+.ob-next u{width:44px;height:44px;border-radius:50%;background:var(--tang);color:var(--ink);display:grid;place-items:center}
+.ob-next:disabled{opacity:.35}
+.hg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hc{position:relative;border:0;padding:0;border-radius:20px;overflow:hidden;background:#fff;cursor:pointer;text-align:left;transition:transform .2s,box-shadow .2s}
+.hc img,.hc .noimg{width:100%;height:92px;object-fit:cover;display:block}
+.hc .noimg{background:linear-gradient(135deg,#FFE3C2,#FFC9A8)}
+.hc span{display:block;padding:9px 12px 11px;font:800 13px Rubik;color:var(--ink)}
+.hc.on{box-shadow:0 0 0 3px var(--tang);transform:scale(.97)}
+.tick{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.9);display:grid;place-items:center;color:transparent}
+.on .tick{background:var(--tang);color:var(--ink)}
+.bud{text-align:center;padding:16px 0 6px}.bud .d{font-size:72px;line-height:1}.bud small{display:block;font:500 13px Rubik;color:var(--muted);margin-top:6px}
+input[type=range].rg{-webkit-appearance:none;appearance:none;width:100%;height:46px;background:transparent;margin:18px 0}
+.rg::-webkit-slider-runnable-track{height:14px;border-radius:7px;background:linear-gradient(90deg,var(--tang) var(--p,40%),rgba(28,22,51,.1) var(--p,40%))}
+.rg::-webkit-slider-thumb{-webkit-appearance:none;width:40px;height:40px;margin-top:-13px;border-radius:50%;background:var(--ink);border:5px solid var(--cream);box-shadow:0 6px 14px -4px rgba(28,22,51,.5)}
+.rg::-moz-range-track{height:14px;border-radius:7px;background:rgba(28,22,51,.1)}.rg::-moz-range-progress{height:14px;border-radius:7px;background:var(--tang)}
+.rg::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:var(--ink);border:5px solid var(--cream)}
+.pres{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.pres button{height:36px;padding:0 14px;border-radius:999px;border:0;background:#fff;font:800 13px Rubik;cursor:pointer;color:var(--ink)}
+.pres button.on{background:var(--ink);color:var(--cream)}
+.tip{display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--cream);border-radius:20px;padding:12px 14px;margin-bottom:14px;font:500 12.5px/1.4 Rubik}
+.eq{display:flex;align-items:center;gap:4px;flex:none;font:800 14px Rubik}.eq b{font:800 22px 'Bricolage Grotesque';color:var(--sun)}
+.cell{width:20px;height:20px;border-radius:6px;display:inline-block;flex:none}
+.cl{background:var(--sun)}.cb{background:var(--ink)}.tip .cb{background:var(--tang)}.ch{width:10px;background:rgba(28,22,51,.2)}
+.rgr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.rc{border:1.5px solid var(--line);background:#fff;border-radius:18px;padding:10px 8px;cursor:pointer;text-align:left;min-height:96px;display:flex;flex-direction:column;gap:7px}
+.rc b{font:800 22px 'Bricolage Grotesque';letter-spacing:-.04em;color:var(--ink)}
+.rc .pl{display:flex;gap:3px;flex-wrap:wrap}.rc em{font:500 10px/1.2 Rubik;font-style:normal;color:var(--muted)}
+.rc.on{background:var(--ink);border-color:var(--ink)}.rc.on b{color:var(--cream)}.rc.on em{color:#CFC8E6}.rc.on .cb{background:var(--tang)}
+.sh{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.shc{border:0;background:#fff;border-radius:22px;padding:16px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:3px;min-height:132px;color:var(--ink)}
+.shc i{width:42px;height:42px;border-radius:50%;background:rgba(255,90,31,.12);display:grid;place-items:center;margin-bottom:8px}
+.shc b{font:800 20px 'Bricolage Grotesque';letter-spacing:-.03em}.shc span{font:500 12px Rubik;color:var(--muted)}
+.shc.on{background:var(--ink)}.shc.on b{color:var(--cream)}.shc.on span{color:#CFC8E6}.shc.on i{background:var(--tang)}
+.mo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.mo button{height:68px;border-radius:18px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font:800 18px 'Bricolage Grotesque';color:var(--ink);letter-spacing:-.03em}
+.mo button small{display:block;font:500 11px Rubik;color:var(--muted);letter-spacing:0}
+.mo button.on{background:var(--ink);color:var(--cream);border-color:var(--ink)}.mo button.on small{color:#CFC8E6}
+.mo button.asap{background:var(--sun);border-color:var(--sun)}.mo button.asap.on{background:var(--ink)}
+.datein{display:flex;align-items:center;gap:12px;height:60px;border-radius:18px;background:#fff;border:1.5px solid var(--line);padding:0 16px}
+.datein input{flex:1;border:0;outline:none;font:800 22px 'Bricolage Grotesque';letter-spacing:.02em;color:var(--ink);background:none;min-width:0}
+.bellw{display:grid;place-items:center;margin:20px 0 26px}
+.bell2{width:130px;height:130px;border-radius:50%;background:var(--tang);display:grid;place-items:center;box-shadow:0 0 0 16px rgba(255,90,31,.15),0 0 0 34px rgba(255,90,31,.07);animation:ring 2.2s ease-in-out infinite}
+@keyframes ring{0%,60%,100%{transform:rotate(0)}10%{transform:rotate(14deg)}20%{transform:rotate(-12deg)}30%{transform:rotate(8deg)}40%{transform:rotate(-4deg)}}
+.allset{text-align:center;padding-top:40px}
+.bigtick{width:110px;height:110px;margin:0 auto 22px;border-radius:50%;background:var(--ink);display:grid;place-items:center;animation:pop .6s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes pop{from{transform:scale(0)}}
+@media (prefers-reduced-motion:reduce){.bell2,.bigtick,.ob-step,.n1,.sk{animation:none}.ob{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<section class="screen on" id="explore">
+  <div class="top"><a class="d logo" href="/m/">baita<span class="o">.</span></a><a class="qbtn" href="/?home=1" aria-label="What is Baita?">?</a></div>
+  <button class="search" onclick="openFilter('hood')">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <span class="t"><b>Where in Tel Aviv?</b><span id="sumline">Any area · Any rooms · Any budget</span></span>
+    <span class="f"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></span>
+  </button>
+  <div class="chips" id="chips">
+    <button class="chip" data-f="hood">Area</button><button class="chip" data-f="rooms">Rooms</button><button class="chip" data-f="budget">Budget</button><button class="chip" data-f="shelter">Shelter</button><button class="chip" data-f="date">Move-in date</button><button class="chip" data-f="agents">No agents</button>
+  </div>
+  <a class="wib" href="/?home=1"><img src="/img/hood-florentin.jpg" alt=""><span><b>What is Baita?</b><span>The Tel Aviv rental app, in 30 seconds</span></span><u><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></u></a>
+  <div class="hoods" id="hoods"></div>
+  <div class="sec"><h2 class="d">All flats<span class="o">.</span></h2><small id="count"></small></div>
+  <div class="grid" id="grid"></div>
+  <button class="more" id="more" style="display:none" onclick="loadFlats(true)">Show more flats</button>
+</section>
+
+<section class="screen" id="foryou">
+  <div class="top"><a class="d logo" href="/m/">baita<span class="o">.</span></a><a class="qbtn" href="/?home=1" aria-label="What is Baita?">?</a></div>
+  <div id="fy-out">
+    <div class="stack"><div class="nt n3"></div><div class="nt n2"></div>
+      <div class="nt n1"><img class="nt-ic" src="/favicon-192.png" alt="Baita app"><div class="nt-tx"><div class="nt-top"><b>Baita</b><span>now</span></div><b>New flat for you in Florentin</b><span>3 rooms · ₪7,400 · be first to visit</span></div></div></div>
+    <h1 class="d h1">Your next flat<br>comes to <span class="o">you.</span></h1>
+    <p class="lead">Tell Baita what you're looking for, turn on notifications, and only the flats that fit land on your phone. The minute they go online.</p>
+    <ol class="steps">
+      <li><i>1</i><div><b>Set your search</b><span>Areas, rooms, budget, move-in date</span></div></li>
+      <li><i>2</i><div><b>Turn on notifications</b><span>One tap, you can stop anytime</span></div></li>
+      <li><i>3</i><div><b>Get flats picked for you</b><span>Right here, and on your phone</span></div></li>
+    </ol>
+    <button class="big" onclick="go('login');setMode('up')">Start looking on Baita<u><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></u></button>
+    <p class="small-l">Free · <a href="#" onclick="go('login');setMode('in');return false">Log in</a> or <a href="#" onclick="go('login');setMode('up');return false">sign up</a></p>
+  </div>
+  <div id="fy-setup" style="display:none" class="fyin">
+    <div class="ring"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#1C1633" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></div>
+    <h1 class="d">Finish setting up<br>your search<span class="o">.</span></h1>
+    <p>Two minutes, and Baita starts picking flats for you.</p>
+    <button class="big" onclick="startOb()">Set my criteria<u><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></u></button>
+  </div>
+  <div id="fy-picks" style="display:none">
+    <div class="kick">For you</div>
+    <h1 class="d h1" id="fyname">Picked for you<span class="o">.</span></h1>
+    <div class="crit"><div class="crit-v" id="critv"></div><button onclick="startOb()">Edit</button></div>
+    <div class="notifon" id="notifon"><i></i>Notifications on · we ping you the minute a new one fits</div>
+    <div class="grid" id="picks"></div>
+  </div>
+</section>
+
+<section class="screen" id="login">
+  <div class="lg">
+    <div class="d biglogo">baita<span class="o">.</span></div>
+    <div class="seg"><button class="on" data-mode="in">Log in</button><button data-mode="up">Sign up</button></div>
+    <h1 class="d" id="lgh">Welcome back<span class="o">.</span></h1>
+    <form id="lgf" style="width:100%" onsubmit="submitLg(event)">
+      <div id="upf" style="display:none">
+        <input class="field" id="fname" autocomplete="given-name" placeholder="First name" aria-label="First name">
+      </div>
+      <input class="field" id="femail" type="email" autocomplete="email" placeholder="Email" aria-label="Email">
+      <div id="upf2" style="display:none"><input class="field" id="fage" type="number" inputmode="numeric" min="16" max="99" placeholder="Age" aria-label="Age"></div>
+      <input class="field" id="fpass" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password">
+      <p class="err" id="ferr"></p>
+      <button class="go" id="lggo" type="submit">Log in</button>
+    </form>
+    <p class="swap" id="swap"></p>
+    <a class="forgot" id="forgot" href="/reset.html">Forgot your password?</a>
+    <a class="wib" href="/?home=1"><img src="/img/hood-florentin.jpg" alt=""><span><b>What is Baita?</b><span>The Tel Aviv rental app, in 30 seconds</span></span><u><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></u></a>
+  </div>
+</section>
+
+<section class="screen" id="messages">
+  <div class="top"><a class="d logo" href="/m/">baita<span class="o">.</span></a><a class="qbtn" href="/?home=1" aria-label="What is Baita?">?</a></div>
+  <h1 class="d pt">Messages<span class="o">.</span></h1>
+  <div id="convs"></div>
+</section>
+
+<section class="screen" id="profile">
+  <div class="top"><a class="d logo" href="/m/">baita<span class="o">.</span></a><a class="qbtn" href="/?home=1" aria-label="What is Baita?">?</a></div>
+  <div class="pf"><div class="av" id="pfav"></div><b class="d" id="pfname"></b><span>Tel Aviv · Looking</span></div>
+  <div class="card2"><div class="k"><span>My search</span><a onclick="startOb()">Edit</a></div><div class="v d" id="pfv">Not set yet<span class="o">.</span></div><div class="s" id="pfs">Set it and Baita picks flats for you</div></div>
+  <div class="menu">
+    <a href="#" onclick="go('foryou');return false"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></i>Picked for me<u>›</u></a>
+    <a href="/app/saved"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z"/></svg></i>Saved flats<u>›</u></a>
+    <a href="/app/visits"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></i>My visits<u>›</u></a>
+    <a href="/app/alerts"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></i>Notifications<u>›</u></a>
+    <a href="/app/settings"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg></i>Settings<u>›</u></a>
+  </div>
+  <button class="logout" onclick="logOut()">Log out</button>
+</section>
+
+<div class="ob" id="ob" aria-hidden="true">
+  <div class="ob-top"><button class="ob-back" onclick="obBack()" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><div class="ob-bar" id="obbar"></div><button class="ob-skip" id="obskip" onclick="obNext()">Skip</button></div>
+  <div class="ob-body" id="obbody"></div>
+  <div class="ob-foot"><button class="ob-next" id="obnext" onclick="obNext()"><span id="obnt">Next</span><u><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></u></button></div>
+</div>
+
+<nav class="tabs" aria-label="Main">
+  <button class="tab on" data-go="explore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Explore</button>
+  <button class="tab" data-go="foryou"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>For you</button>
+  <button class="tab out" data-go="login"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="10" r="3.2"/><path d="M6.2 18.4c1.5-2.1 3.5-3.1 5.8-3.1s4.3 1 5.8 3.1"/></svg>Log in</button>
+  <button class="tab in" data-go="messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>Messages<span class="badge" id="unread"></span></button>
+  <button class="tab in" data-go="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="10" r="3.2"/><path d="M6.2 18.4c1.5-2.1 3.5-3.1 5.8-3.1s4.3 1 5.8 3.1"/></svg>Profile</button>
+</nav>
+</div>
+
+<script>
+const API='https://baita.onrender.com';
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+let token=store.get('baita_token'), me=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(path,opts={}){
+  const h={Accept:'application/json'};if(opts.body!==undefined)h['Content-Type']='application/json';if(token)h.Authorization='Bearer '+token;
+  const r=await fetch(API+path,{method:opts.method||(opts.body!==undefined?'POST':'GET'),headers:h,body:opts.body!==undefined?JSON.stringify(opts.body):undefined});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(d.detail||'error'),{status:r.status});return d;
+}
+const svg=(p,w=20)=>`<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const TICK=svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>',14);
+const HEART='<svg viewBox="0 0 24 24" fill="none" stroke="#1C1633" stroke-width="2.2" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z"/></svg>';
+// The neighbourhoods the server knows, with their drawings
+const HOODS=[['Florentin','florentin'],['Neve Tzedek','neve-tzedek'],['Old North','old-north'],['New North','new-north'],['Kerem HaTeimanim','kerem'],["Lev Ha'ir",'lev-hair'],['Jaffa','jaffa'],['Montefiore','sarona'],['Ramat Aviv',''],['Bavli',''],['Yad Eliyahu',''],['Shapira','']];
+const short=h=>h==='Kerem HaTeimanim'?'Kerem':h;
+const RO=[['1',0,0,'Studio'],['1.5',0,1,'Studio + nook'],['2',1,0,'Living + 1 bed'],['2.5',1,1,'Living + 1 bed + nook'],['3',2,0,'Living + 2 beds'],['3.5',2,1,'Living + 2 beds + nook'],['4',3,0,'Living + 3 beds'],['5+',4,0,'Big family flat']];
+const SH=[['mamad','Mamad','Safe room in the flat','<path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16M3 21h18M14 12h.01"/>'],['mamak','Mamak','Safe room on the floor','<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>'],['miklat','Miklat','Shelter in the building','<path d="M4 21V9l8-6 8 6v12M9 21v-6h6v6"/>'],['none',"Doesn't matter",'Show me everything','<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>']];
+const money=n=>n?'₪'+Number(n).toLocaleString('en-US'):'';
+const img=u=>!u?'':(u.startsWith('/')?API+u:u);
+
+// ── tabs ──
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.go===id));$(id).scrollTop=0;
+  if(id==='foryou')loadForYou();if(id==='messages')loadConvs();if(id==='profile')loadProfile();
+  try{history.replaceState(null,'','#'+id)}catch(e){}}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>go(t.dataset.go));
+
+// ── listing cards ──
+function card(l,why){
+  const fresh=l.first_seen_at&&Date.now()-new Date(l.first_seen_at).getTime()<6*3600e3;
+  const tag=l.price_drop_from?['Price drop','#FFC83D','#1C1633']:fresh?['New','#FF5A1F','#fff']:(!l.is_agent&&l.posted_on_baita?['Owner','#1C1633','#FFF4E8']:null);
+  const facts=[l.rooms?l.rooms+' rooms':null,l.sqm?l.sqm+' m²':null].filter(Boolean).join(' · ');
+  const name=[l.street,short(l.hood)].filter(Boolean).join(', ')||'Tel Aviv';
+  const pic=l.images&&l.images[0]?`<img src="${esc(img(l.images[0]))}" alt="" loading="lazy">`:`<span class="ini">${esc(short(l.hood)||'Tel Aviv')}</span>`;
+  return `<a class="card" href="/app/listing/${encodeURIComponent(l.id)}"><span class="ph" style="display:block">${pic}${tag?`<span class="tag" style="background:${tag[1]};color:${tag[2]}">${tag[0]}</span>`:''}<button class="heart${saved.has(l.id)?' on':''}" data-id="${esc(l.id)}" aria-label="Save">${HEART}</button></span><b>${esc(name)}</b><span class="m">${esc(facts)}</span><span class="p">${money(l.price)}<small> /month</small></span>${why?`<span class="w">${esc(why)}</span>`:''}</a>`;
+}
+let saved=new Set();
+document.addEventListener('click',async e=>{const h=e.target.closest('.heart');if(!h)return;e.preventDefault();e.stopPropagation();
+  if(!token){go('login');setMode('up');return;}const id=h.dataset.id,on=!saved.has(id);on?saved.add(id):saved.delete(id);
+  document.querySelectorAll(`.heart[data-id="${CSS.escape(id)}"]`).forEach(x=>x.classList.toggle('on',on));
+  try{await api('/v1/me/saved/'+encodeURIComponent(id),{method:on?'POST':'DELETE'})}catch(_){}});
+
+// ── explore ──
+let F={hoods:[],rooms:[],maxPrice:null,shelter:[],by:null,noAgents:false},offset=0,total=0;
+function q(){const p=new URLSearchParams({sort:'newest',limit:'30',offset:String(offset)});
+  if(F.hoods.length)p.set('hoods',F.hoods.join(','));if(F.rooms.length)p.set('rooms',F.rooms.join(','));if(F.maxPrice)p.set('max_price',F.maxPrice);
+  const sh=F.shelter.filter(x=>x!=='none');if(sh.length)p.set('shelter',sh.join(','));if(F.by)p.set('available_by',F.by);if(F.noAgents)p.set('no_agents','true');return '/v1/listings?'+p;}
+async function loadFlats(more){
+  if(!more){offset=0;$('grid').innerHTML='<div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div>';$('more').style.display='none';}
+  try{const r=await api(q());total=r.total;const h=r.listings.map(l=>card(l)).join('');
+    if(more)$('grid').insertAdjacentHTML('beforeend',h);else $('grid').innerHTML=h||'<div class="empty" style="grid-column:1/-1">No flats match yet. Try fewer filters.</div>';
+    offset+=r.listings.length;$('count').textContent=total.toLocaleString('en-US')+(total===1?' flat':' flats');$('more').style.display=offset<total?'block':'none';
+  }catch(e){if(!more)$('grid').innerHTML='<div class="empty" style="grid-column:1/-1">Could not load the flats. Check your connection and try again.</div>';}
+  summary();
+}
+function summary(){
+  const parts=[F.hoods.length?F.hoods.map(short).join(', '):'Any area',F.rooms.length?F.rooms.join('/')+' rooms':'Any rooms',F.maxPrice?'up to '+money(F.maxPrice):'Any budget'];
+  $('sumline').textContent=parts.join(' · ');
+  const on={hood:F.hoods.length,rooms:F.rooms.length,budget:F.maxPrice,shelter:F.shelter.length,date:F.by,agents:F.noAgents};
+  document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',!!on[c.dataset.f]));
+  document.querySelectorAll('.hood').forEach(b=>b.classList.toggle('on',F.hoods.includes(b.dataset.h)));
+}
+$('hoods').innerHTML=HOODS.filter(h=>h[1]).map(([n,k])=>`<button class="hood" data-h="${esc(n)}"><img src="/img/hood-${k}.jpg" alt=""><span>${esc(short(n))}</span></button>`).join('');
+document.querySelectorAll('.hood').forEach(b=>b.onclick=()=>{const h=b.dataset.h;F.hoods=F.hoods.includes(h)?F.hoods.filter(x=>x!==h):[...F.hoods,h];loadFlats();});
+document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{if(c.dataset.f==='agents'){F.noAgents=!F.noAgents;loadFlats();}else openFilter(c.dataset.f);});
+
+// ── questions: used for sign-up (all of them) and for each Explore filter (one) ──
+const STEPS=['hood','budget','rooms','shelter','date','notif','done'];
+let ob=null; // {mode:'setup'|'filter', steps, i, s:{h,b,r,s,d}}
+function startOb(){const c=crit||{};ob={mode:'setup',steps:STEPS,i:0,s:{h:(c.h||[]).slice(),b:c.b||8000,r:(c.r||[]).slice(),s:(store.get('baita_shelter')||'').split(',').filter(Boolean),d:c.d||null}};openOb();}
+function openFilter(k){ob={mode:'filter',steps:[k],i:0,s:{h:F.hoods.slice(),b:F.maxPrice||8000,r:F.rooms.slice(),s:F.shelter.slice(),d:F.by}};openOb();}
+function openOb(){$('ob').classList.add('open');$('ob').setAttribute('aria-hidden','false');renderOb();}
+function closeOb(){$('ob').classList.remove('open');$('ob').setAttribute('aria-hidden','true');}
+function obBack(){if(ob.i===0){closeOb();return;}ob.i--;renderOb();}
+async function obNext(){
+  const st=ob.steps[ob.i];
+  if(ob.mode==='filter'){const s=ob.s;if(st==='hood')F.hoods=s.h;if(st==='rooms')F.rooms=s.r;if(st==='budget')F.maxPrice=s.b>=20000?null:s.b;if(st==='shelter')F.shelter=s.s;if(st==='date')F.by=s.d&&/^\d{4}-/.test(s.d)?s.d:toIso(s.d);closeOb();loadFlats();return;}
+  if(st==='notif'){try{if('Notification'in window&&Notification.permission==='default')await Notification.requestPermission()}catch(e){}}
+  if(ob.i>=ob.steps.length-1){await saveCrit();return;}
+  ob.i++;renderOb();
+}
+function toIso(d){if(!d)return null;if(d==='Now'){const t=new Date();return t.toISOString().slice(0,10);}
+  let m=d.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);if(m)return `${m[3]}-${m[2]}-${m[1]}`;
+  const t=new Date(d+' 1');if(!isNaN(t)){const e=new Date(t.getFullYear(),t.getMonth()+1,0);return `${e.getFullYear()}-${String(e.getMonth()+1).padStart(2,'0')}-${String(e.getDate()).padStart(2,'0')}`;}return null;}
+function renderOb(){
+  const st=ob.steps[ob.i],setup=ob.mode==='setup',n=ob.steps.length-1,s=ob.s;
+  $('obbar').style.visibility=setup?'visible':'hidden';
+  $('obbar').innerHTML=setup?Array.from({length:n},(_,k)=>`<i class="${k<ob.i||(k===ob.i&&st==='done')?'done':''}"><b style="${k===ob.i?'width:50%':''}"></b></i>`).join(''):'';
+  $('obskip').style.visibility=setup&&st!=='done'&&st!=='notif'?'visible':'hidden';
+  const K=k=>setup?`<div class="ob-k">Step ${k} of 5</div>`:'';
+  const nm=me&&me.full_name?esc(me.full_name.split(' ')[0]):'';
+  let h='';
+  if(st==='hood')h=`${K(1)}<h1 class="d ob-q">${setup&&nm?`Hey ${nm}<span class="o">.</span><br>`:''}Where do you<br>want to live<span class="o">?</span></h1><p class="ob-h">Pick as many as you like.</p><div class="hg">${HOODS.map(([t,k])=>`<button class="hc ${s.h.includes(t)?'on':''}" data-v="${esc(t)}">${k?`<img src="/img/hood-${k}.jpg" alt="">`:'<span class="noimg"></span>'}<i class="tick">${TICK}</i><span>${esc(short(t))}</span></button>`).join('')}</div>`;
+  if(st==='budget')h=`${K(2)}<h1 class="d ob-q">What's your<br>budget<span class="o">?</span></h1><p class="ob-h">Per month.</p><div class="bud"><div class="d" id="bv"></div><small>per month, max</small></div><input type="range" class="rg" id="br" min="3000" max="20000" step="250" value="${s.b}" aria-label="Budget"><div class="pres">${[5000,6000,7000,8000,10000,12000,15000].map(v=>`<button data-v="${v}">₪${v/1000}k</button>`).join('')}</div>`;
+  if(st==='rooms')h=`${K(3)}<h1 class="d ob-q">How many<br>rooms<span class="o">?</span></h1><div class="tip"><span class="eq"><span class="cell cl"></span>+<span class="cell cb"></span><span class="cell cb"></span>=<b>3</b></span><span>In Israel the living room counts as a room. So 3 rooms = 2 bedrooms.</span></div><div class="rgr">${RO.map(([v,b,hf,l])=>`<button class="rc ${s.r.includes(v)?'on':''}" data-v="${v}"><b>${v}</b><span class="pl"><span class="cell cl"></span>${'<span class="cell cb"></span>'.repeat(b)}${hf?'<span class="cell ch"></span>':''}</span><em>${l}</em></button>`).join('')}</div>`;
+  if(st==='shelter')h=`${K(4)}<h1 class="d ob-q">A protected<br>space<span class="o">?</span></h1><p class="ob-h">Pick what you need.</p><div class="sh">${SH.map(([k,t,d,p])=>`<button class="shc ${s.s.includes(k)?'on':''}" data-v="${k}"><i>${svg(p)}</i><b>${t}</b><span>${d}</span></button>`).join('')}</div>`;
+  if(st==='date'){const now=new Date();const ms=[...Array(8)].map((_,k)=>new Date(now.getFullYear(),now.getMonth()+k+1,1));
+    const typed=s.d&&/^\d{2}\/\d{2}\/\d{4}$/.test(s.d)?s.d:(s.d&&/^\d{4}-\d{2}-\d{2}$/.test(s.d)?s.d.split('-').reverse().join('/'):'');
+    h=`${K(5)}<h1 class="d ob-q">When do you<br>move in<span class="o">?</span></h1><p class="ob-h">Type a date, or pick a month.</p><div class="datein">${svg('<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>')}<input id="dt" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" value="${typed}" aria-label="Move-in date"></div><div class="mo"><button class="asap ${s.d==='Now'?'on':''}" data-v="Now">Now<small>asap</small></button>${ms.map(d=>{const v=d.toLocaleDateString('en-GB',{month:'short'})+' '+d.getFullYear();return `<button data-v="${v}" class="${s.d===v?'on':''}">${v.split(' ')[0]}<small>${d.getFullYear()}</small></button>`}).join('')}</div>`;}
+  if(st==='notif')h=`<div class="ob-k">Last thing</div><h1 class="d ob-q">Be the<br>first one<span class="o">.</span></h1><p class="ob-h">Turn on notifications and we ping you the minute a flat that fits goes online. Good flats go in hours.</p><div class="bellw"><div class="bell2">${svg('<path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z"/><path d="M10 20a2 2 0 0 0 4 0"/>',54)}</div></div><button onclick="ob.i++;renderOb()" style="display:block;margin:0 auto;border:0;background:none;font:800 14px Rubik;color:var(--muted);cursor:pointer">Not now</button>`;
+  if(st==='done')h=`<div class="allset"><div class="bigtick">${svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>',54).replace('currentColor','#FF5A1F')}</div><h1 class="d ob-q">You're all set${nm?',<br>'+nm:''}<span class="o">.</span></h1><p class="ob-h">Baita is now watching every new flat in Tel Aviv for you.</p></div>`;
+  $('obbody').innerHTML=`<div class="ob-step">${h}</div>`;$('obbody').scrollTop=0;
+  $('obnt').textContent=!setup?'Show flats':st==='notif'?'Turn on notifications':st==='done'?'See my flats':'Next';
+  const tog=(a,v)=>{const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);};
+  $('obbody').querySelectorAll('.hc').forEach(b=>b.onclick=()=>{tog(s.h,b.dataset.v);b.classList.toggle('on');upd();});
+  $('obbody').querySelectorAll('.rc').forEach(b=>b.onclick=()=>{tog(s.r,b.dataset.v);b.classList.toggle('on');upd();});
+  $('obbody').querySelectorAll('.shc').forEach(b=>b.onclick=()=>{const v=b.dataset.v;if(v==='none')s.s=s.s.includes('none')?[]:['none'];else{s.s=s.s.filter(x=>x!=='none');tog(s.s,v);}renderOb();});
+  $('obbody').querySelectorAll('.mo button').forEach(b=>b.onclick=()=>{s.d=s.d===b.dataset.v?null:b.dataset.v;renderOb();});
+  const dt=$('dt');if(dt)dt.oninput=()=>{let g=dt.value.replace(/\D/g,'').slice(0,8);dt.value=g.length>4?g.slice(0,2)+'/'+g.slice(2,4)+'/'+g.slice(4):g.length>2?g.slice(0,2)+'/'+g.slice(2):g;if(g.length===8&&toIso(dt.value)){s.d=dt.value;$('obbody').querySelectorAll('.mo button').forEach(x=>x.classList.remove('on'));}};
+  const br=$('br');if(br){const f=()=>{s.b=+br.value;$('bv').textContent=s.b>=20000?'₪20k+':money(s.b);br.style.setProperty('--p',((s.b-3000)/170)+'%');$('obbody').querySelectorAll('.pres button').forEach(x=>x.classList.toggle('on',+x.dataset.v===s.b));};br.oninput=f;f();$('obbody').querySelectorAll('.pres button').forEach(x=>x.onclick=()=>{br.value=x.dataset.v;f();});}
+  function upd(){$('obnext').disabled=setup&&((st==='hood'&&!s.h.length)||(st==='rooms'&&!s.r.length));}
+  upd();
+}
+async function saveCrit(){
+  const s=ob.s;$('obnext').disabled=true;
+  store.set('baita_shelter',s.s.join(','));
+  try{await api('/v1/me/alerts',{method:'PUT',body:{alerts_on:true,neighborhoods:s.h,budget_max:s.b>=20000?0:s.b,rooms:s.r,move_in:toIso(s.d)||''}});}catch(e){}
+  $('obnext').disabled=false;closeOb();crit=null;go('foryou');
+}
+
+// ── for you ──
+let crit=null;
+async function loadForYou(){
+  const show=k=>['fy-out','fy-setup','fy-picks'].forEach(x=>$(x).style.display=x===k?'block':'none');
+  if(!token){show('fy-out');return;}
+  try{const a=await api('/v1/me/alerts');crit={h:a.neighborhoods||[],b:a.budget_max||null,r:a.rooms||[],d:a.move_in,on:a.alerts_on};}catch(e){if(e.status===401){logOut(true);show('fy-out');return;}}
+  if(!crit||(!crit.h.length&&!crit.r.length&&!crit.b)){show('fy-setup');return;}
+  show('fy-picks');
+  const nm=me&&me.full_name?esc(me.full_name.split(' ')[0]):'';
+  $('fyname').innerHTML=`Picked for you${nm?',<br>'+nm:''}<span class="o">.</span>`;
+  const sh=(store.get('baita_shelter')||'').split(',').filter(x=>x&&x!=='none');
+  $('critv').innerHTML=[...(crit.h.length?crit.h.map(short):['All Tel Aviv']),crit.r.length?crit.r.join(' / ')+' rooms':null,crit.b?'up to '+money(crit.b):null,...sh.map(x=>x[0].toUpperCase()+x.slice(1)),crit.d?'from '+crit.d.split('-').reverse().join('/'):null].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('');
+  $('notifon').style.display=crit.on?'flex':'none';
+  $('picks').innerHTML='<div class="sk"></div><div class="sk"></div>';
+  try{const r=await api('/v1/me/matches?limit=30');
+    $('picks').innerHTML=r.listings.map(l=>card(l,[short(l.hood),l.rooms?l.rooms+' rooms':null,crit.b&&l.price&&l.price<=crit.b?(crit.b-l.price?money(crit.b-l.price)+' under budget':'in budget'):null].filter(Boolean).join(' · '))).join('')||'<div class="empty" style="grid-column:1/-1">No flat fits yet. We will ping you the minute one goes online.</div>';
+  }catch(e){$('picks').innerHTML='<div class="empty" style="grid-column:1/-1">Could not load your flats. Try again in a moment.</div>';}
+}
+
+// ── log in / sign up ──
+let mode='in';
+function setMode(m){mode=m;document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));const up=m==='up';
+  $('lgh').innerHTML=(up?'Create your account':'Welcome back')+'<span class="o">.</span>';$('upf').style.display=$('upf2').style.display=up?'block':'none';
+  $('fpass').setAttribute('autocomplete',up?'new-password':'current-password');$('fpass').placeholder=up?'Password (8 characters or more)':'Password';
+  $('lggo').textContent=up?'Create my account':'Log in';$('forgot').style.display=up?'none':'block';$('ferr').textContent='';
+  $('swap').innerHTML=up?'Already on Baita? <a href="#" onclick="setMode(\'in\');return false">Log in</a>':'New to Baita? <a href="#" onclick="setMode(\'up\');return false">Create an account</a>';}
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+async function submitLg(e){
+  e.preventDefault();const em=$('femail').value.trim(),pw=$('fpass').value;let m='';
+  if(mode==='up'){const n=$('fname').value.trim(),a=+$('fage').value;
+    if(!n)m='Your first name, please.';else if(!/^\S+@\S+\.\S+$/.test(em))m='A valid email, please.';else if(!a||a<16||a>99)m='Your age, please.';else if(pw.length<8)m='Your password needs 8 characters or more.';
+    if(m){$('ferr').textContent=m;return;}
+    $('lggo').disabled=true;
+    try{const r=await api('/users/register',{body:{full_name:n,email:em,whatsapp:'',age:a,role:'seeker',password:pw,lang:'en'}});
+      if(!r.success){$('ferr').textContent=r.error||'Something went wrong.';return;}
+      await signedIn(r.token);startOb();}catch(_){$('ferr').textContent='No connection. Try again.';}finally{$('lggo').disabled=false;}
+  }else{
+    if(!em||!pw){$('ferr').textContent='Your email and password, please.';return;}
+    $('lggo').disabled=true;
+    try{const r=await api('/users/login',{body:{email:em,password:pw}});
+      if(!r.success){$('ferr').textContent=r.error||'Wrong email or password.';return;}
+      await signedIn(r.token);go('foryou');}catch(_){$('ferr').textContent='No connection. Try again.';}finally{$('lggo').disabled=false;}
+  }
+}
+async function signedIn(t){token=t;store.set('baita_token',t);store.set('baita_mode','seeker');await loadMe();}
+async function loadMe(){
+  if(!token){document.body.classList.remove('in');return;}
+  document.body.classList.add('in');
+  try{const r=await api('/users/me');me=r.user;}catch(e){if(e.status===401)return logOut(true);}
+  try{const s=await api('/v1/me/saved');saved=new Set((s.listings||[]).map(l=>l.id).concat(s.ids||[]));document.querySelectorAll('.heart').forEach(h=>h.classList.toggle('on',saved.has(h.dataset.id)));}catch(e){}
+  unread();
+}
+async function logOut(quiet){if(!quiet){try{await api('/users/logout',{body:{}})}catch(e){}}token=null;me=null;crit=null;saved=new Set();store.set('baita_token',null);document.body.classList.remove('in');go('explore');}
+
+// ── messages ──
+async function unread(){try{const r=await api('/messages/unread');$('unread').textContent=r.count||r.unread||'';}catch(e){}}
+async function loadConvs(){
+  const box=$('convs');box.innerHTML='<div class="empty">Loading…</div>';
+  try{const r=await api('/messages/conversations');const id=me&&me.id;
+    box.innerHTML=(r.conversations||[]).map(c=>{const mine=c.user1_id===id,other=mine?c.user2_id:c.user1_id,name=(mine?c.user2_name:c.user1_name)||'Baita member',un=Number(c.unread)>0;
+      return `<a class="conv${un?' unread':''}" href="/app/chat?id=${encodeURIComponent(other+'~'+(c.listing_id||''))}&name=${encodeURIComponent(name)}"><em class="av">${esc(name[0]||'b')}</em><div><b>${esc(name)}</b><span>${esc(c.last_message||'Say hello')}</span></div>${un?'<i></i>':''}</a>`}).join('')||'<div class="empty">No messages yet. When you write to an owner, or someone writes to you, it shows up here.</div>';
+  }catch(e){box.innerHTML='<div class="empty">Could not load your messages. Try again in a moment.</div>';}
+}
+// ── profile ──
+async function loadProfile(){
+  if(!me)await loadMe();if(!me)return;
+  $('pfname').textContent=(me.full_name||'').split(' ')[0];
+  const av=$('pfav');if(me.photo_url){av.style.backgroundImage=`url("${me.photo_url.replace(/"/g,'')}")`;av.textContent='';}else av.textContent=(me.full_name||'b')[0];
+  try{const a=await api('/v1/me/alerts');const h=a.neighborhoods||[];
+    if(h.length||a.budget_max||(a.rooms||[]).length){$('pfv').innerHTML=esc(h.length?h.map(short).join(', '):'All Tel Aviv')+'<span class="o">.</span>';
+      $('pfs').textContent=[(a.rooms||[]).length?a.rooms.join(' / ')+' rooms':null,a.budget_max?'up to '+money(a.budget_max):null,a.alerts_on?'notifications on':null].filter(Boolean).join(' · ');}
+  }catch(e){}
+}
+
+// ── start ──
+setMode('in');loadMe().then(()=>{const t=(location.hash||'').slice(1);if(['foryou','login','messages','profile'].includes(t)&&(token||!['messages','profile'].includes(t)))go(t);});
+loadFlats();
+</script>
+</body>
+</html>
