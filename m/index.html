@@ -103,6 +103,10 @@ body.in .tab.out,body:not(.in) .tab.in{display:none}
 .fyin h1{font-size:32px;line-height:1;margin:0 0 10px}.fyin p{font:500 14px/1.5 Rubik;color:#CFC8E6;margin:0 0 20px}
 .ring{width:96px;height:96px;margin:0 auto 14px;border-radius:50%;background:var(--tang);display:grid;place-items:center}
 .kick{font:800 11.5px Rubik;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:4px 0 8px}
+ .msearch{display:flex;align-items:center;width:100%;margin:16px 0 12px;padding:16px 16px 16px 20px;border:0;border-radius:20px;background:#fff;box-shadow:0 1px 0 rgba(28,22,51,.06);cursor:pointer;color:var(--ink);text-align:left}
+.msearch b{flex:1;font:800 20px 'Bricolage Grotesque',sans-serif;letter-spacing:-.04em}
+.msearch i{width:36px;height:36px;border-radius:50%;background:var(--sun,#F5C95A);display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.msearch:active{transform:scale(.985)}
 .crit{display:flex;align-items:flex-start;gap:10px;margin:14px 0 10px}
 .crit-v{flex:1;display:flex;gap:6px;flex-wrap:wrap}
 .crit-v span{height:30px;padding:0 11px;border-radius:999px;background:var(--ink);color:var(--cream);font:800 12px Rubik;display:flex;align-items:center}
@@ -322,9 +326,8 @@ html.intro .pre{overflow:hidden!important;clip-path:inset(0);contain:strict}
     <button class="big" onclick="startOb()">Set my criteria<u><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></u></button>
   </div>
   <div id="fy-picks" style="display:none">
-    <div class="kick">For you</div>
-    <h1 class="d h1" id="fyname">Picked for you<span class="o">.</span></h1>
-    <div class="crit"><div class="crit-v" id="critv"></div><button onclick="startOb()">Edit</button></div>
+    <h1 class="d h1" id="fyname" style="margin-top:6px">Picked for you<span class="o">.</span></h1>
+    <button class="msearch" onclick="startOb()"><b>My search</b><i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></i></button>
     <div class="notifon" id="notifon"><i></i>Notifications on · we ping you the minute a new one fits</div>
     <div class="grid" id="picks"></div>
   </div>
@@ -518,7 +521,7 @@ async function loadForYou(){
   const nm=me&&me.full_name?esc(me.full_name.split(' ')[0]):'';
   $('fyname').innerHTML=`Picked for you${nm?',<br>'+nm:''}<span class="o">.</span>`;
   const sh=(store.get('baita_shelter')||'').split(',').filter(x=>x&&x!=='none');
-  $('critv').innerHTML=[...(crit.h.length?crit.h.map(short):['All Tel Aviv']),crit.r.length?crit.r.join(' / ')+' rooms':null,crit.b?'up to '+money(crit.b):null,...sh.map(x=>x[0].toUpperCase()+x.slice(1)),crit.d?'from '+crit.d.split('-').reverse().join('/'):null].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('');
+  if($('critv'))$('critv').innerHTML=[...(crit.h.length?crit.h.map(short):['All Tel Aviv']),crit.r.length?crit.r.join(' / ')+' rooms':null,crit.b?'up to '+money(crit.b):null,...sh.map(x=>x[0].toUpperCase()+x.slice(1)),crit.d?'from '+crit.d.split('-').reverse().join('/'):null].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('');
   $('notifon').style.display=crit.on?'flex':'none';
   $('picks').innerHTML='<div class="sk"></div><div class="sk"></div>';
   try{const r=await api('/v1/me/matches?limit=30');
@@ -548,10 +551,10 @@ async function submitLg(e){
     $('lggo').disabled=true;
     try{const r=await api('/users/login',{body:{email:em,password:pw}});
       if(!r.success){$('ferr').textContent=r.error||'Wrong email or password.';return;}
-      await signedIn(r.token);go('foryou');}catch(_){$('ferr').textContent='No connection. Try again.';}finally{$('lggo').disabled=false;}
+      signedIn(r.token);go('foryou');}catch(_){$('ferr').textContent='No connection. Try again.';}finally{$('lggo').disabled=false;}
   }
 }
-async function signedIn(t){token=t;store.set('baita_token',t);store.set('baita_mode','seeker');await loadMe();}
+async function signedIn(t){token=t;store.set('baita_token',t);store.set('baita_mode','seeker');document.body.classList.add('in');try{history.replaceState(null,'','#foryou')}catch(e){}return loadMe().then(()=>{const nm=me&&me.full_name?esc(me.full_name.split(' ')[0]):'';if(nm&&$('fy-picks').style.display==='block')$('fyname').innerHTML=`Picked for you,<br>${nm}<span class="o">.</span>`;});}
 async function loadMe(){
   if(!token){document.body.classList.remove('in');return;}
   document.body.classList.add('in');
